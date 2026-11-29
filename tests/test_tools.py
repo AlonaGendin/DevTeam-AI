@@ -6,6 +6,7 @@
 """
 
 import pytest
+from unittest.mock import Mock
 from src.state import AgentState
 from src.mock_github import MockGitHubClient
 from src.tools import ToolDispatcher, get_tool_contracts
@@ -124,6 +125,36 @@ def test_write_timeout(dispatcher):
     assert error_type(result) == "timeout"
     assert result["error"]["retryable"] is False
     assert error_type(dispatcher.resolve_approval(True)) == "no_pending_action"
+
+
+def test_update_timeout_requires_new_approval(dispatcher):
+    dispatcher.execute("create_github_issue", CREATE)
+    number = dispatcher.resolve_approval(True)["data"]["issue_id"]
+    inputs = {**REPO, "issue_number": number, "assignee": "dev-a"}
+    client = dispatcher.client
+    client.update_issue = Mock(wraps=client.update_issue)
+
+    assert error_type(dispatcher.execute("update_github_issue", inputs)) == "approval_required"
+    client.update_issue.assert_not_called()
+    client.set_failure("timeout")
+    result = dispatcher.resolve_approval(True)
+    assert error_type(result) == "timeout"
+    assert result["error"]["retryable"] is False
+    assert client.update_issue.call_count == 1
+    assert dispatcher.state.approved_action is None
+    assert dispatcher.state.pending_action is None
+    assert next(iter(client.issues.values()))["assignee"] is None
+
+    client.set_failure(None)
+    assert error_type(dispatcher.resolve_approval(True)) == "no_pending_action"
+    assert error_type(dispatcher.execute("update_github_issue", inputs)) == "approval_required"
+    assert client.update_issue.call_count == 1
+    assert next(iter(client.issues.values()))["assignee"] is None
+
+    assert dispatcher.resolve_approval(True)["status"] == "ok"
+    assert client.update_issue.call_count == 2
+    assert next(iter(client.issues.values()))["assignee"] == "dev-a"
+
 
 # בדיקת חסימת יצירת משימה עבור משתמש שאינו חבר בצוות
 def test_unauthorized_create_assignee(dispatcher):

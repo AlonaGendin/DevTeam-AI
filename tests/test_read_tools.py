@@ -5,6 +5,7 @@
 """
 
 import pytest
+from unittest.mock import Mock
 from jsonschema import validate
 from src.mock_read import DemoGitHubReadClient
 from src.read_tools import (
@@ -73,6 +74,19 @@ def test_read_recovers_from_timeout():
     client = DemoGitHubReadClient(fail_once=True)
     assert get_github_issues(read_inputs(), client, REPO)["status"] == "ok"
     assert client.calls == 2
+
+
+@pytest.mark.parametrize("fail_once", [False, True])
+def test_read_passes_timeout_to_client(fail_once):
+    client = DemoGitHubReadClient(fail_once=fail_once)
+    client.list_issues = Mock(wraps=client.list_issues)
+
+    result = get_github_issues(read_inputs(), client, REPO)
+
+    assert result["status"] == "ok"
+    assert client.list_issues.call_count == (2 if fail_once else 1)
+    for call in client.list_issues.call_args_list:
+        assert call.kwargs["timeout"] == 3
 
 
 def test_read_persistent_timeout():

@@ -12,6 +12,7 @@
 
 from src.write_tools import validate_project_inputs
 import pytest
+from unittest.mock import Mock
 from src.write_tools import create_github_issue
 from src.mock_write import MockGitHubWriteClient
 from src.write_tools import update_github_issue
@@ -211,6 +212,57 @@ def setup_update_issue():
     }
 
     return client, inputs
+
+
+def test_create_issue_passes_timeout_to_client():
+    client = MockGitHubWriteClient()
+    client.create_issue = Mock(wraps=client.create_issue)
+    inputs = sample_issue_inputs()
+
+    result = create_github_issue(inputs, client, approved=True)
+
+    assert result["status"] == "ok"
+    client.create_issue.assert_called_once_with(**inputs, timeout=3)
+
+
+def test_update_issue_passes_timeout_to_client():
+    client, inputs = setup_update_issue()
+    client.update_issue = Mock(wraps=client.update_issue)
+
+    result = update_github_issue(inputs, client, approved=True)
+
+    assert result["status"] == "ok"
+    client.update_issue.assert_called_once_with(**inputs, timeout=3)
+
+
+@pytest.mark.parametrize("failure_mode", ["timeout", "permission_denied", "not_found"])
+def test_create_issue_failure_does_not_retry(failure_mode):
+    client = MockGitHubWriteClient()
+    client.set_failure(failure_mode)
+    client.create_issue = Mock(wraps=client.create_issue)
+
+    result = create_github_issue(sample_issue_inputs(), client, approved=True)
+
+    assert result["status"] == "error"
+    assert result["error"]["type"] == failure_mode
+    assert result["error"]["retryable"] is False
+    assert client.create_issue.call_count == 1
+    assert client.issues == {}
+
+
+@pytest.mark.parametrize("failure_mode", ["timeout", "permission_denied", "not_found"])
+def test_update_issue_failure_does_not_retry(failure_mode):
+    client, inputs = setup_update_issue()
+    client.set_failure(failure_mode)
+    client.update_issue = Mock(wraps=client.update_issue)
+
+    result = update_github_issue(inputs, client, approved=True)
+
+    assert result["status"] == "error"
+    assert result["error"]["type"] == failure_mode
+    assert result["error"]["retryable"] is False
+    assert client.update_issue.call_count == 1
+    assert next(iter(client.issues.values()))["assignee"] == "ortal"
 
 
 # בדיקת עדכון משימה עם אישור

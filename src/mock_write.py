@@ -46,8 +46,9 @@ class MockGitHubWriteClient:
     # יצירת משימה חדשה
     def create_issue(self, repo_owner, repo_name,
                      title, idempotency_key,
-                     body="", assignee=None):
+                     body="", assignee=None, *, timeout=3):
 
+        # הלקוח מדומה ואינו ממתין לרשת; מקבל את מגבלת הזמן של לקוח תקשורת.
         self._check_failure()
 
         key = (repo_owner, repo_name, idempotency_key)
@@ -80,8 +81,9 @@ class MockGitHubWriteClient:
 
     # עדכון שיוך של משימה קיימת
     def update_issue(self, repo_owner, repo_name,
-                     issue_number, assignee):
+                     issue_number, assignee, *, timeout=3):
 
+        # timeout מדומה באמצעות failure_mode, ללא המתנה בפועל.
         self._check_failure()
 
         issue_key = (repo_owner, repo_name, issue_number)

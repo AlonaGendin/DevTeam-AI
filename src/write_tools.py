@@ -12,6 +12,9 @@
 from jsonschema import validate, ValidationError
 from src.mock_write import MockGitHubError
 
+# מגבלת זמן פנימית לבקשת כתיבה; אינה פרמטר שהמודל יכול לשנות.
+WRITE_TIMEOUT_SECONDS = 3
+
 # חוזה כלי 4
 validate_project_inputs_tool = {
     "name": "validate_project_inputs",
@@ -341,7 +344,7 @@ def create_github_issue(inputs, client, approved=False):
 
     # יצירת המשימה באמצעות הלקוח המדומה
     try:
-        issue = client.create_issue(**inputs)
+        issue = client.create_issue(**inputs, timeout=WRITE_TIMEOUT_SECONDS)
 
         return {
             "status": "ok",
@@ -402,7 +405,7 @@ def update_github_issue(inputs, client, approved=False):
 
     # עדכון שיוך המשימה באמצעות הלקוח המדומה
     try:
-        result = client.update_issue(**inputs)
+        result = client.update_issue(**inputs, timeout=WRITE_TIMEOUT_SECONDS)
 
         return {
             "status": "ok",
