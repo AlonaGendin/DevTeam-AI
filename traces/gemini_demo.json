@@ -2,7 +2,7 @@
   "request": "בדוק את המשימות הקיימות ואת זמינות הצוות בפרויקט. תכנן משימה אחת לפיתוח מסך התחברות בהיקף 4 שעות. אמת את הנתונים וחשב את חלוקת העבודה באמצעות הכלים. צור את המשימה ושייך אותה למפתח המתאים לפי תוצאת החישוב, לאחר אישורי.",
   "result": {
     "status": "completed",
-    "message": "המשימה לפיתוח מסך התחברות (בהיקף של 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a (מספר משימה: 1, קישור: https://github.com/test-owner/demo/issues/1).",
+    "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a ב-GitHub (מספר משימה: 1).",
     "steps_used": 12,
     "last_tool_result": {
       "status": "ok",
@@ -256,7 +256,7 @@
           "repo_owner": "test-owner",
           "repo_name": "demo",
           "title": "פיתוח מסך התחברות",
-          "body": "משימה בהיקף של 4 שעות לפיתוח מסך התחברות.",
+          "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
           "idempotency_key": "login-screen-task-t1-2023"
         }
@@ -270,7 +270,7 @@
         "repo_owner": "test-owner",
         "repo_name": "demo",
         "title": "פיתוח מסך התחברות",
-        "body": "משימה בהיקף של 4 שעות לפיתוח מסך התחברות.",
+        "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
         "assignee": "dev-a",
         "idempotency_key": "login-screen-task-t1-2023"
       }
@@ -299,7 +299,7 @@
           "repo_owner": "test-owner",
           "repo_name": "demo",
           "title": "פיתוח מסך התחברות",
-          "body": "משימה בהיקף של 4 שעות לפיתוח מסך התחברות.",
+          "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
           "idempotency_key": "login-screen-task-t1-2023"
         }
@@ -314,7 +314,7 @@
           "repo_owner": "test-owner",
           "repo_name": "demo",
           "title": "פיתוח מסך התחברות",
-          "body": "משימה בהיקף של 4 שעות לפיתוח מסך התחברות.",
+          "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
           "idempotency_key": "login-screen-task-t1-2023"
         }
@@ -340,14 +340,14 @@
       "event": "model_decision",
       "decision": {
         "action": "final",
-        "message": "המשימה לפיתוח מסך התחברות (בהיקף של 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a (מספר משימה: 1, קישור: https://github.com/test-owner/demo/issues/1)."
+        "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a ב-GitHub (מספר משימה: 1)."
       }
     },
     {
       "step": 12,
       "event": "stop",
       "status": "completed",
-      "message": "המשימה לפיתוח מסך התחברות (בהיקף של 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a (מספר משימה: 1, קישור: https://github.com/test-owner/demo/issues/1)."
+      "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a ב-GitHub (מספר משימה: 1)."
     }
   ]
 }

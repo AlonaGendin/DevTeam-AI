@@ -1,6 +1,6 @@
 """
 
-לולאת סוכן מנהל פרויקט עם תקציב צעדים ואישור משתמ
+לולאת סוכן מנהל פרויקט עם תקציב צעדים ואישור משתמש
 
 """
 
@@ -8,10 +8,14 @@ import json
 from copy import deepcopy
 
 from src.tools import WRITE_NAMES, get_tool_contracts
+from src.memory import save_note, get_note, build_full_context, build_reduced_context
 
 
 class ProjectManagerAgent:
-    def __init__(self, dispatcher, model):
+    def __init__(self, dispatcher, model, context_mode="reduced"):
+        if context_mode not in ("full", "reduced"):
+            raise ValueError("context_mode must be full or reduced.")
+        self.context_mode = context_mode
         self.dispatcher = dispatcher
         self.state = dispatcher.state
         self.model = model
@@ -51,19 +55,33 @@ class ProjectManagerAgent:
                             pending_action=self.state.pending_action)
 
     def _context(self):
-        # בשלב זה נשלח ההקשר המלא. בהמשך נחבר את מנגנון צמצום ההקשר.
-        return deepcopy({
-            "messages": self.state.messages,
-            "notes": self.state.notes,
+        # ההנחיות הקבועות נשלחות בנפרד על ידי מתאם המודל.
+        builder = (build_reduced_context if self.context_mode == "reduced"
+                   else build_full_context)
+        context = builder(self.state, None)
+        context.pop("system_prompt", None)
+        context.update({
             "allowed_repo": list(self.dispatcher.allowed_repo),
             "project_id": self.dispatcher.project.get("project_id"),
             "remaining_steps": self.state.max_steps - self.state.steps_used,
         })
+        return deepcopy(context)
 
-    def _save_tool_result(self, name, result):
+    def _save_tool_result(self, name, result, inputs=None):
         self.last_tool_result = deepcopy(result)
         self.state.add_message("tool", json.dumps(
             {"tool_name": name, "result": result}, ensure_ascii=False))
+        # שומרים תוצאות מוצלחות כנתונים בלבד, ולא כהוראות או כאישורים.
+        # תוצאות קריאה וחישוב נשמרות לפי שם כלי; פעולות כתיבה נשמרות ברשימה.
+        if result.get("status") == "ok":
+            note = get_note(self.state, "current_request", {})
+            entry = {"tool_name": name, "inputs": deepcopy(inputs),
+                     "result": deepcopy(result)}
+            if name in WRITE_NAMES:
+                note.setdefault("completed_writes", []).append(entry)
+            else:
+                note.setdefault("latest_tool_results", {})[name] = entry
+            save_note(self.state, "current_request", note)
         self._record("tool_result", tool_name=name, result=result)
 
     # התחלת בקשה חדשה. תקציב הצעדים מתאפס רק בתחילת בקשה חדשה.
@@ -78,6 +96,11 @@ class ProjectManagerAgent:
         self.trace = []
         self.last_tool_result = None
         self.active = True
+        # מונעים שימוש בתוצאות של בקשה קודמת כאילו הן תוצאות הבקשה הנוכחית.
+        save_note(self.state, "current_request", {
+            "user_message": user_message, "latest_tool_results": {},
+            "completed_writes": [],
+        })
         self.state.add_message("user", user_message)
         return self._loop()
 
@@ -91,7 +114,7 @@ class ProjectManagerAgent:
         self._record("human_decision", approved=approved, action=pending)
         if not approved:
             result = self.dispatcher.resolve_approval(False)
-            self._save_tool_result(pending["tool_name"], result)
+            self._save_tool_result(pending["tool_name"], result, pending["inputs"])
             return self._finish("approval_rejected", "The user rejected the action.")
         if not self._take_step():
             return self._limit()
@@ -101,7 +124,7 @@ class ProjectManagerAgent:
         except Exception:
             self.state.reject_action()
             return self._finish("tool_error", "Write execution failed; verify its outcome before retrying.")
-        self._save_tool_result(pending["tool_name"], result)
+        self._save_tool_result(pending["tool_name"], result, pending["inputs"])
         if result["status"] != "ok":
             return self._finish("tool_error", "The approved write failed; no automatic retry.")
         return self._loop()
@@ -150,7 +173,7 @@ class ProjectManagerAgent:
             except Exception:
                 self.state.reject_action()
                 return self._finish("tool_error", "Tool execution failed.")
-            self._save_tool_result(name, result)
+            self._save_tool_result(name, result, inputs)
 
             if result["status"] == "ok":
                 continue
