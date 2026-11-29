@@ -6,6 +6,7 @@
 """
 
 from decimal import Decimal
+from src.mock_write import MockGitHubError
 from jsonschema import ValidationError as SchemaValidationError, validate
 from src.write_tools import build_output_schema, validate_project_inputs, validate_project_inputs_tool
 
@@ -144,6 +145,10 @@ def get_github_issues(inputs, client, allowed_repo):
             return github_issues_error(
                 "transient_failure", str(error), retryable=True
             )
+
+        except MockGitHubError as error:
+            # כשל קבוע אינו מצדיק ניסיון חוזר.
+            return github_issues_error(error.error_type, str(error))
 
         result = success({"issues": issues})
 
@@ -293,7 +298,7 @@ def estimate_workload(inputs):
 
         assignee = min(
             candidates,
-            key=lambda login: (assigned[login] + hours) / available[login],
+            key=lambda login: (assigned[login] + hours) / available[login] if available[login] else Decimal("0"),
             default=None,
         )
         assignees[task_id] = assignee
@@ -302,6 +307,28 @@ def estimate_workload(inputs):
             unassigned_hours += hours
         else:
             assigned[assignee] += hours
+
+    # אם החלוקה המאוזנת משאירה משימות ללא שיוך, מנסים גם שיבוץ לפי התאמה מיטבית.
+    # בוחרים בחלופה רק אם היא מפחיתה שעות ללא שיוך; אין הבטחה לאופטימום כללי.
+    if any(value is None for value in assignees.values()):
+        alternative_used = dict.fromkeys(available, Decimal("0"))
+        alternative_assignees = {}
+        alternative_unassigned = Decimal("0")
+        for task in sorted_tasks:
+            task_id = task["task_id"]
+            hours = task_hours[task_id]
+            candidates = [login for login in available
+                          if available[login] - alternative_used[login] >= hours]
+            chosen = min(candidates, key=lambda login: available[login] - alternative_used[login] - hours,
+                         default=None)
+            alternative_assignees[task_id] = chosen
+            if chosen is None:
+                alternative_unassigned += hours
+            else:
+                alternative_used[chosen] += hours
+        if (alternative_unassigned, sum(v is None for v in alternative_assignees.values())) < (
+                unassigned_hours, sum(v is None for v in assignees.values())):
+            assigned, assignees, unassigned_hours = alternative_used, alternative_assignees, alternative_unassigned
 
     assignments = [
         {

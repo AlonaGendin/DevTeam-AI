@@ -214,4 +214,4 @@ class ProjectManagerAgent:
                     and self.state.pending_action is not None):
                 return self._waiting()
             # ניסיונות חוזרים בקריאה מטופלים בתוך הכלי; אין ניסיון חוזר אוטומטי בכתיבה
-            return self._finish("tool_error", "Tool returned an error.")
+            return self._finish("tool_error", result["error"]["message"])
