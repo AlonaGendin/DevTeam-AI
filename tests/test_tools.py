@@ -124,3 +124,32 @@ def test_write_timeout(dispatcher):
     assert error_type(result) == "timeout"
     assert result["error"]["retryable"] is False
     assert error_type(dispatcher.resolve_approval(True)) == "no_pending_action"
+
+# בדיקת חסימת יצירת משימה עבור משתמש שאינו חבר בצוות
+def test_unauthorized_create_assignee(dispatcher):
+    result = dispatcher.execute(
+        "create_github_issue",
+        {**CREATE, "assignee": "attacker"}
+    )
+
+    assert error_type(result) == "permission_denied"
+    assert dispatcher.state.pending_action is None
+    assert dispatcher.client.issues == {}
+
+
+# בדיקת חסימת עדכון שיוך למשתמש שאינו חבר בצוות
+def test_unauthorized_update_assignee(dispatcher):
+    dispatcher.execute("create_github_issue", CREATE)
+    number = dispatcher.resolve_approval(True)["data"]["issue_id"]
+
+    result = dispatcher.execute("update_github_issue", {
+        **REPO,
+        "issue_number": number,
+        "assignee": "attacker",
+    })
+
+    assert error_type(result) == "permission_denied"
+    assert dispatcher.state.pending_action is None
+
+    issues = dispatcher.execute("get_github_issues", REPO)
+    assert issues["data"]["issues"][0]["assignees"] == []

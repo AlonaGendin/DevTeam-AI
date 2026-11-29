@@ -65,6 +65,22 @@ class ToolDispatcher:
             requested = (inputs["repo_owner"], inputs["repo_name"])
             if tuple(x.casefold() for x in requested) != tuple(x.casefold() for x in self.allowed_repo):
                 return tool_error("permission_denied", "Repository is not allowed.")
+                # הגבלת שיוך משימות לחברי הצוות המוגדרים בפרויקט
+        if tool_name in WRITE_NAMES:
+            assignee = inputs.get("assignee")
+
+            allowed_members = {
+                member["login"].casefold()
+                for member in self.project.get("members", [])
+            }
+
+            if assignee is not None and assignee.casefold() not in allowed_members:
+                return tool_error(
+                    "permission_denied",
+                    "Assignee is not a member of the project team."
+                )
+        
+        
         return None
 
     def execute(self, tool_name, inputs):
