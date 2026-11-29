@@ -167,7 +167,15 @@ class ProjectManagerAgent:
             # המודל מציע פעולה בלבד. הקוד אחראי על הביצוע וההרשאות.
             try:
                 decision = self.model.decide(self._context(), get_tool_contracts())
-            except Exception:
+
+            except Exception as error:
+                # תיעוד סוג השגיאה ללא חשיפת מידע רגיש
+                self._record(
+                    "model_error",
+                    error_type=type(error).__name__,
+                    error_code=getattr(error, "code", None)
+                )
+
                 return self._finish("model_error", "Model call failed.")
             self._record("model_decision", decision=decision)
             if not isinstance(decision, dict):
