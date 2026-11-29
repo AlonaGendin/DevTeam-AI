@@ -91,6 +91,8 @@ DevTeam AI הוא סוכן בינה מלאכותית לניהול פרויקטי
 
 `python -m pip install -r requirements.txt`
 
+גם במחברת Colab ההתקנה מתבצעת מתוך `requirements.txt` בלבד, באמצעות `sys.executable -m pip install -q -r requirements.txt`, כדי להשתמש במפרש של המחברת. `Jinja2==3.1.6` נדרשת לעיצוב הטבלאות באמצעות pandas Styler. `bottleneck` אינה נדרשת לפעולות הפרויקט; היא תוספת ביצועים אופציונלית של pandas ולכן אינה מותקנת בנפרד במחברת.
+
 ### הרצת הבדיקות האוטומטיות
 
 `python -m pytest tests -v`
