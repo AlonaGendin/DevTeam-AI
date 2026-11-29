@@ -7,6 +7,7 @@
 import json
 import os
 from src.prompts import SYSTEM_PROMPT
+from src.redaction import redact_secrets
 
 
 class GeminiModel:
@@ -23,13 +24,13 @@ class GeminiModel:
 
     def decide(self, context, tools):
         # חוזי הכלים וההקשר נשלחים כנתונים; ההנחיות נשלחות בנפרד
-        payload = json.dumps({"context": context, "tools": tools},
+        payload = json.dumps(redact_secrets({"context": context, "tools": tools}),
                              ensure_ascii=False, allow_nan=False)
         response = self.client.models.generate_content(
             model=self.model_name,
             contents=payload,
             config={
-                "system_instruction": SYSTEM_PROMPT,
+                "system_instruction": redact_secrets(SYSTEM_PROMPT),
                 "temperature": 0,
                 "response_mime_type": "application/json",
             },
@@ -38,4 +39,4 @@ class GeminiModel:
         decision = json.loads(response.text)
         if not isinstance(decision, dict):
             raise ValueError("Model decision must be a JSON object.")
-        return decision
+        return redact_secrets(decision)

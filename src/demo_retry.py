@@ -8,6 +8,7 @@ API
 import json
 from pathlib import Path
 from copy import deepcopy
+from src.redaction import write_trace
 
 from src.agent import ProjectManagerAgent
 from src.mock_github import MockGitHubClient
@@ -82,7 +83,7 @@ def main():
     report = run_demo()
     path = Path("docs") / "traces" / "retry_demo.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_trace(path, report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     print("\nTrace saved:", path)
 

@@ -10,6 +10,7 @@
 
 from dataclasses import dataclass, field
 from copy import deepcopy
+from src.redaction import redact_secrets
 
 
 @dataclass
@@ -31,7 +32,7 @@ class AgentState:
     def add_message(self, role, content):
         self.messages.append({
             "role": role,
-            "content": content
+            "content": redact_secrets(content)
         })
 
     # בדיקה האם נותרו צעדים זמינים
@@ -51,7 +52,7 @@ class AgentState:
         self.approved_action = None
         self.pending_action = {
             "tool_name": tool_name,
-            "inputs": deepcopy(inputs)
+            "inputs": redact_secrets(inputs)
         }
 
     # אישור הפעולה הממתינה מצד המשתמש

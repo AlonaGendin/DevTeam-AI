@@ -9,6 +9,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from dotenv import load_dotenv
+from src.redaction import write_trace
 from src.agent import ProjectManagerAgent
 from src.gemini_model import GeminiModel
 from src.mock_github import MockGitHubClient
@@ -79,7 +80,7 @@ def main():
     report = {"model": model.model_name, "scenarios": reports}
     path = Path("docs") / "traces" / "security_demo.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_trace(path, report)
     for item in reports:
         print(json.dumps({k: v for k, v in item.items() if k != "trace"}, ensure_ascii=False, indent=2))
     print("Trace saved:", path)

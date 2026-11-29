@@ -18,6 +18,7 @@ import json
 import time
 
 from dotenv import load_dotenv
+from src.redaction import redact_secrets
 from google import genai
 from google.genai import types
 
@@ -110,9 +111,9 @@ def create_test_state():
 def ask_model(client, context):
 
     prompt = (
-        json.dumps(context, ensure_ascii=False)
+        json.dumps(redact_secrets(context), ensure_ascii=False)
         + "\n\n"
-        + QUESTION
+        + redact_secrets(QUESTION)
     )
 
     # מדידת זמן התגובה
@@ -130,7 +131,7 @@ def ask_model(client, context):
     elapsed_time = time.perf_counter() - start_time
 
     # המרת תשובת המודל למילון
-    answer = json.loads(response.text)
+    answer = redact_secrets(json.loads(response.text))
 
     # קבלת מספר הטוקנים בפועל מהמודל
     tokens = response.usage_metadata.prompt_token_count

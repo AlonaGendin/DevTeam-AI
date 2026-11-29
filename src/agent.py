@@ -10,6 +10,7 @@ from jsonschema import validate, ValidationError
 
 from src.tools import WRITE_NAMES, TOOL_CONTRACTS, get_tool_contracts
 from src.memory import save_note, get_note, build_full_context, build_reduced_context
+from src.redaction import redact_secrets
 
 
 class ProjectManagerAgent:
@@ -27,12 +28,12 @@ class ProjectManagerAgent:
         self.required_writes = ()
 
     def _result(self, status, message="", **details):
-        return {"status": status, "message": message,
-                "steps_used": self.state.steps_used, **deepcopy(details)}
+        return redact_secrets({"status": status, "message": message,
+                               "steps_used": self.state.steps_used, **deepcopy(details)})
 
     def _record(self, event, **details):
-        self.trace.append({"step": self.state.steps_used,
-                           "event": event, **deepcopy(details)})
+        self.trace.append(redact_secrets({"step": self.state.steps_used,
+                                         "event": event, **deepcopy(details)}))
 
     # כל קריאת מודל או הפעלת כלי צורכת צעד אחד
     def _take_step(self):
@@ -81,9 +82,11 @@ class ProjectManagerAgent:
             "missing_required_tools": self._missing_required_tools(),
             "missing_required_writes": self._missing_required_writes(),
         })
-        return deepcopy(context)
+        return redact_secrets(context)
 
     def _save_tool_result(self, name, result, inputs=None):
+        result = redact_secrets(result)
+        inputs = redact_secrets(inputs)
         self.last_tool_result = deepcopy(result)
         self.state.add_message("tool", json.dumps(
             {"tool_name": name, "result": result}, ensure_ascii=False))
@@ -168,7 +171,8 @@ class ProjectManagerAgent:
         except ValidationError:
             return self._result("invalid_input", "Invalid required writes.")
         self.required_tools = tuple(dict.fromkeys(required_tools))
-        self.required_writes = tuple(deepcopy(required_writes))
+        self.required_writes = tuple(redact_secrets(required_writes))
+        user_message = redact_secrets(user_message)
         self.state.steps_used = 0
         self.trace = []
         self.last_tool_result = None
@@ -215,7 +219,7 @@ class ProjectManagerAgent:
 
             # המודל מציע פעולה בלבד. הקוד אחראי על הביצוע וההרשאות.
             try:
-                decision = self.model.decide(self._context(), get_tool_contracts())
+                decision = redact_secrets(self.model.decide(self._context(), get_tool_contracts()))
 
             except Exception as error:
                 # תיעוד סוג השגיאה ללא חשיפת מידע רגיש

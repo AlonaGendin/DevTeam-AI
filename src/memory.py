@@ -9,11 +9,12 @@
 """
 
 from copy import deepcopy
+from src.redaction import redact_secrets
 
 
 # שמירת פתק בזיכרון
 def save_note(state, key, value):
-    state.notes[key] = deepcopy(value)
+    state.notes[redact_secrets(key)] = redact_secrets(value)
 
 
 # שליפת פתק מהזיכרון
@@ -30,8 +31,8 @@ def delete_note(state, key):
 def build_full_context(state, system_prompt):
     return {
         "system_prompt": system_prompt,
-        "notes": deepcopy(state.notes),
-        "messages": deepcopy(state.messages)
+        "notes": redact_secrets(state.notes),
+        "messages": redact_secrets(state.messages)
     }
 
 
@@ -39,6 +40,6 @@ def build_full_context(state, system_prompt):
 def build_reduced_context(state, system_prompt):
     return {
         "system_prompt": system_prompt,
-        "notes": deepcopy(state.notes),
-        "messages": deepcopy(state.messages[-4:])
+        "notes": redact_secrets(state.notes),
+        "messages": redact_secrets(state.messages[-4:])
     }

@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from dotenv import load_dotenv
+from src.redaction import write_trace
 from src.agent import ProjectManagerAgent
 from src.gemini_model import GeminiModel
 from src.mock_github import MockGitHubClient
@@ -59,8 +60,7 @@ def main():
     # התיעוד מכיל את נתוני הדמה והחלטות הסוכן בלבד
     output = Path("docs") / "traces" / "gemini_demo.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({"request": request, "result": result, "trace": agent.trace},
-                                 ensure_ascii=False, indent=2), encoding="utf-8")
+    write_trace(output, {"request": request, "result": result, "trace": agent.trace})
     print("\nTrace saved:", output)
 
 

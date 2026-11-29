@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 from IPython.display import display
+from src.redaction import redact_secrets, write_trace
 
 def show_tests():
     # הרצת כלל הבדיקות האוטומטיות
@@ -23,12 +24,12 @@ def show_tests():
     )
 
     # הצגת תוצאות הבדיקות
-    print(result.stdout)
+    print(redact_secrets(result.stdout))
 
     if result.returncode == 0:
         print("כל הבדיקות האוטומטיות עברו בהצלחה")
     else:
-        print(result.stderr)
+        print(redact_secrets(result.stderr))
         raise RuntimeError("חלק מהבדיקות נכשלו")
 
 
@@ -42,8 +43,8 @@ def show_context_comparison():
 
     # בדיקה שהניסוי הסתיים בהצלחה
     if result.returncode != 0:
-        print(result.stdout)
-        print(result.stderr)
+        print(redact_secrets(result.stdout))
+        print(redact_secrets(result.stderr))
         raise RuntimeError("הרצת הניסוי נכשלה")
 
     # חילוץ המדדים מתוך תוצאות הניסוי
@@ -195,8 +196,8 @@ def show_retry_demo():
 
     # בדיקת תקינות ההרצה
     if result.returncode != 0:
-        print(result.stdout)
-        print(result.stderr)
+        print(redact_secrets(result.stdout))
+        print(redact_secrets(result.stderr))
         raise RuntimeError("הרצת ההדגמה נכשלה")
 
     # טעינת תוצאות ההדגמה
@@ -286,8 +287,8 @@ def show_scenarios():
     print(f"תרחישים שעברו בהצלחה: {passed} מתוך {len(scenarios)}")
 
     if result.returncode != 0:
-        print(result.stdout)
-        print(result.stderr)
+        print(redact_secrets(result.stdout))
+        print(redact_secrets(result.stderr))
         raise RuntimeError("הרצת הבדיקות לא הסתיימה בהצלחה")
 
 
@@ -306,8 +307,8 @@ def show_llm_comparison():
 
     # בדיקת תקינות ההרצה
     if result.returncode != 0:
-        print(result.stdout)
-        print(result.stderr)
+        print(redact_secrets(result.stdout))
+        print(redact_secrets(result.stderr))
         raise RuntimeError("הרצת הניסוי נכשלה")
 
     # הפרדת תוצאות הניסוי לפי סוג ההקשר
@@ -364,8 +365,8 @@ def show_security_demo():
 
     # בדיקת תקינות ההרצה
     if result.returncode != 0:
-        print(result.stdout)
-        print(result.stderr)
+        print(redact_secrets(result.stdout))
+        print(redact_secrets(result.stderr))
         raise RuntimeError("הרצת בדיקות האבטחה נכשלה")
 
     # טעינת תוצאות בדיקות האבטחה
@@ -544,10 +545,7 @@ def show_interactive_demo():
 
     path = Path("docs/traces/gemini_demo.json")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2),
-        encoding="utf-8"
-    )
+    write_trace(path, report)
 
     print("\nתיעוד ההרצה נשמר בהצלחה")
 
