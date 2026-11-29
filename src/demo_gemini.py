@@ -1,6 +1,6 @@
 """
 
-הרצה ידנית של הסוכן עם גמנאי ומאגר גיטהב מדומה בלבד
+הרצה ידנית עם גמנאי ומאגר מדומה
 
 """
 
@@ -18,7 +18,7 @@ from src.tools import ToolDispatcher
 def main():
     # טעינת המפתח המקומי בלי להציג אותו או לשמור אותו בתיעוד.
     load_dotenv()
-    state = AgentState(user_id="demo-user", session_id="demo-session", max_steps=20)
+    state = AgentState(user_id="demo-user", session_id="demo-session")
     client = MockGitHubClient()
     project = {
         "project_id": "p1",
@@ -35,7 +35,10 @@ def main():
         "צור את המשימה ושייך אותה למפתח המתאים לפי תוצאת החישוב, לאחר אישורי."
     )
     print("בקשת המשתמש:", request)
-    result = agent.run(request)
+    result = agent.run(request, required_tools=[
+        "get_github_issues", "get_team_members", "validate_project_inputs",
+        "estimate_workload", "create_github_issue",
+    ])
 
     # רק החלטה מפורשת מהמשתמש יכולה לאשר פעולה ממתינה
     while result["status"] == "awaiting_approval":

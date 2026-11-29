@@ -7,7 +7,7 @@
 import json
 from copy import deepcopy
 
-from src.tools import WRITE_NAMES, get_tool_contracts
+from src.tools import WRITE_NAMES, TOOL_CONTRACTS, get_tool_contracts
 from src.memory import save_note, get_note, build_full_context, build_reduced_context
 
 
@@ -22,6 +22,7 @@ class ProjectManagerAgent:
         self.trace = []
         self.active = False
         self.last_tool_result = None
+        self.required_tools = ()
 
     def _result(self, status, message="", **details):
         return {"status": status, "message": message,
@@ -64,6 +65,7 @@ class ProjectManagerAgent:
             "allowed_repo": list(self.dispatcher.allowed_repo),
             "project_id": self.dispatcher.project.get("project_id"),
             "remaining_steps": self.state.max_steps - self.state.steps_used,
+            "missing_required_tools": self._missing_required_tools(),
         })
         return deepcopy(context)
 
@@ -84,14 +86,40 @@ class ProjectManagerAgent:
             save_note(self.state, "current_request", note)
         self._record("tool_result", tool_name=name, result=result)
 
+    def _missing_required_tools(self):
+        # בודקים תוצאות מוצלחות של הבקשה הנוכחית בלבד.
+        note = get_note(self.state, "current_request", {})
+        reads = note.get("latest_tool_results", {})
+        writes = note.get("completed_writes", [])
+        completed = set()
+        for name, entry in reads.items():
+            result = entry["result"]
+            if result.get("status") != "ok":
+                continue
+            if name == "validate_project_inputs" and result.get("data", {}).get("valid") is not True:
+                continue
+            completed.add(name)
+        for entry in writes:
+            if entry["result"].get("status") == "ok":
+                completed.add(entry["tool_name"])
+        return [name for name in self.required_tools if name not in completed]
+
     # התחלת בקשה חדשה. תקציב הצעדים מתאפס רק בתחילת בקשה חדשה.
-    def run(self, user_message):
+    def run(self, user_message, required_tools=None):
         if self.state.pending_action is not None:
             return self._waiting()
         if self.active or self.state.approved_action is not None:
             return self._result("invalid_state", "Resolve the active request first.")
         if not isinstance(user_message, str) or not user_message.strip():
             return self._result("invalid_input", "A nonempty user message is required.")
+        # רשימת הכלים הנדרשים נקבעת בממשק ההרצה, לא על ידי המודל.
+        if required_tools is None:
+            required_tools = ()
+        if (not isinstance(required_tools, (list, tuple)) or
+                any(not isinstance(name, str) or name not in TOOL_CONTRACTS
+                    for name in required_tools)):
+            return self._result("invalid_input", "Invalid required tools.")
+        self.required_tools = tuple(dict.fromkeys(required_tools))
         self.state.steps_used = 0
         self.trace = []
         self.last_tool_result = None
@@ -151,6 +179,11 @@ class ProjectManagerAgent:
                 message = decision.get("message")
                 if set(decision) != {"action", "message"} or not isinstance(message, str) or not message.strip():
                     return self._finish("invalid_decision", "Invalid model message.")
+                if action == "final":
+                    missing = self._missing_required_tools()
+                    if missing:
+                        self._record("completion_check_failed", missing_required_tools=missing)
+                        return self._finish("incomplete", "Required tools not completed: " + ", ".join(missing))
                 statuses = {"final": "completed", "clarify": "needs_clarification",
                             "out_of_scope": "out_of_scope"}
                 return self._finish(statuses[action], message)
