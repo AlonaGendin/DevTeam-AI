@@ -18,7 +18,7 @@ class AgentState:
     user_id: str
     session_id: str
 
-    max_steps: int = 8
+    max_steps: int = 25
     steps_used: int = 0
 
     messages: list = field(default_factory=list)
