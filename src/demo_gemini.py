@@ -42,6 +42,7 @@ def main():
 
     # רק החלטה מפורשת מהמשתמש יכולה לאשר פעולה ממתינה
     while result["status"] == "awaiting_approval":
+        print(result["message"])
         print("\nפעולה הממתינה לאישור:")
         print(json.dumps(result["pending_action"], ensure_ascii=False, indent=2))
         while True:

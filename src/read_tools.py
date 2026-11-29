@@ -298,7 +298,10 @@ def estimate_workload(inputs):
 
         assignee = min(
             candidates,
-            key=lambda login: (assigned[login] + hours) / available[login] if available[login] else Decimal("0"),
+            key=lambda login: (
+                assigned[login] / available[login],
+                available[login] - assigned[login],
+            ),
             default=None,
         )
         assignees[task_id] = assignee

@@ -461,6 +461,7 @@ def show_interactive_demo():
     # הצגת הפעולה הממתינה לאישור
     while result["status"] == "awaiting_approval":
 
+        print(result["message"])
         pending = result["pending_action"]["inputs"]
 
         before = pd.DataFrame({

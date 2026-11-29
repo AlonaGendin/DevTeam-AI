@@ -146,7 +146,7 @@ def test_workload_success():
     validate(result, estimate_workload_tool["output_schema"])
     assert result["status"] == "ok"
     data = result["data"]
-    assert [a["assignee"] for a in data["assignments"]] == ["dev-b", "dev-a", "dev-b"]
+    assert [a["assignee"] for a in data["assignments"]] == ["dev-a", "dev-b", "dev-a"]
     assert sum(m["assigned_hours"] for m in data["team"]) == 13
     assert sum(m["remaining_hours"] for m in data["team"]) == 5
     assert data["unassigned_hours"] == 0
@@ -185,3 +185,48 @@ def test_workload_zero_availability():
     result = estimate_workload(data)
     assert result["data"]["unassigned_hours"] == 13
     assert all(m["utilization"] == 0 for m in result["data"]["team"])
+
+
+def allocation_inputs(capacities, hours):
+    return {
+        "team": [{"github_username": login, "available_hours": value}
+                 for login, value in capacities],
+        "tasks": [{"task_id": str(i), "title": f"Task {i}", "estimated_hours": value}
+                  for i, value in enumerate(hours, 1)],
+    }
+
+
+def test_workload_prefers_current_load_ratio():
+    result = estimate_workload(allocation_inputs([("large", 10), ("small", 5)], [2, 2]))
+    # אחרי המשימה הראשונה עומס small הוא 40%, ולכן נבחר large שעומסו אפס.
+    assert [a["assignee"] for a in result["data"]["assignments"]] == ["small", "large"]
+
+
+@pytest.mark.parametrize("reverse_team", [False, True])
+def test_workload_tie_uses_smallest_sufficient_remaining_capacity(reverse_team):
+    team = [("large", 8), ("small", 4)]
+    result = estimate_workload(allocation_inputs(team[::-1] if reverse_team else team, [2, 2, 2, 2]))
+    # במשימה הרביעית יחס העומס של שניהם 50%; היתרה הקטנה המספיקה היא של small.
+    assert [a["assignee"] for a in result["data"]["assignments"]] == ["small", "large", "large", "small"]
+
+
+def test_workload_sorts_tasks_descending_before_assigning():
+    result = estimate_workload(allocation_inputs([("large", 5), ("small", 4)], [1, 4, 3]))
+    assert [a["assignee"] for a in result["data"]["assignments"]] == ["large", "small", "large"]
+
+
+def test_workload_keeps_primary_allocation_when_alternative_cannot_improve():
+    result = estimate_workload(allocation_inputs([("large", 8), ("small", 4)], [2, 2, 2]))
+    # התאמה מיטבית הייתה משייכת את שתי הראשונות ל-small; כאן נשמר יחס העומס.
+    assert [a["assignee"] for a in result["data"]["assignments"]] == ["small", "large", "large"]
+
+
+def test_workload_alternative_recovers_unassigned_tasks():
+    # המסלול הראשי משאיר משימה של 3 שעות; התאמה מיטבית משבצת את כולן.
+    result = estimate_workload(allocation_inputs(
+        [("a", 10), ("b", 22), ("c", 14)], [8, 7, 8, 3, 5, 3, 4, 5],
+    ))
+    data = result["data"]
+    assert data["unassigned_hours"] == 0
+    assert all(a["assignee"] is not None for a in data["assignments"])
+    assert all(m["assigned_hours"] <= m["available_hours"] for m in data["team"])

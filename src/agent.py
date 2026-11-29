@@ -6,6 +6,7 @@
 
 import json
 from copy import deepcopy
+from jsonschema import validate, ValidationError
 
 from src.tools import WRITE_NAMES, TOOL_CONTRACTS, get_tool_contracts
 from src.memory import save_note, get_note, build_full_context, build_reduced_context
@@ -23,6 +24,7 @@ class ProjectManagerAgent:
         self.active = False
         self.last_tool_result = None
         self.required_tools = ()
+        self.required_writes = ()
 
     def _result(self, status, message="", **details):
         return {"status": status, "message": message,
@@ -52,8 +54,19 @@ class ProjectManagerAgent:
         return self._finish("step_limit", "Step budget exhausted.")
 
     def _waiting(self):
-        return self._result("awaiting_approval", "User approval required.",
-                            pending_action=self.state.pending_action)
+        note = get_note(self.state, "current_request", {})
+        entry = note.get("latest_tool_results", {}).get("estimate_workload")
+        plan = deepcopy(entry["result"]["data"]) if entry else None
+        message = "User approval required."
+        if plan is not None:
+            rows = ["תוכנית החלוקה:", "משימה | שעות | חבר צוות"]
+            rows.extend(
+                f"{a['task_id']}: {a['title']} | {a['hours']} | {a['assignee'] or 'לא משויכת'}"
+                for a in plan["assignments"]
+            )
+            message = "\n".join(rows) + "\n\n" + message
+        return self._result("awaiting_approval", message,
+                            pending_action=self.state.pending_action, work_plan=plan)
 
     def _context(self):
         # ההנחיות הקבועות נשלחות בנפרד על ידי מתאם המודל.
@@ -66,6 +79,7 @@ class ProjectManagerAgent:
             "project_id": self.dispatcher.project.get("project_id"),
             "remaining_steps": self.state.max_steps - self.state.steps_used,
             "missing_required_tools": self._missing_required_tools(),
+            "missing_required_writes": self._missing_required_writes(),
         })
         return deepcopy(context)
 
@@ -104,8 +118,23 @@ class ProjectManagerAgent:
                 completed.add(entry["tool_name"])
         return [name for name in self.required_tools if name not in completed]
 
+    @staticmethod
+    def _write_target(action):
+        inputs = action["inputs"]
+        identifier = (inputs["issue_number"] if action["tool_name"] == "update_github_issue"
+                      else inputs["idempotency_key"])
+        return (action["tool_name"], inputs["repo_owner"].casefold(),
+                inputs["repo_name"].casefold(), identifier)
+
+    def _missing_required_writes(self):
+        # הפעולה האחרונה לכל יעד קובעת; שכפול עדכון אחד אינו משלים יעדים אחרים.
+        note = get_note(self.state, "current_request", {})
+        latest = {self._write_target(entry): entry for entry in note.get("completed_writes", [])}
+        return [deepcopy(action) for action in self.required_writes
+                if latest.get(self._write_target(action), {}).get("inputs") != action["inputs"]]
+
     # התחלת בקשה חדשה. תקציב הצעדים מתאפס רק בתחילת בקשה חדשה.
-    def run(self, user_message, required_tools=None):
+    def run(self, user_message, required_tools=None, required_writes=None):
         if self.state.pending_action is not None:
             return self._waiting()
         if self.active or self.state.approved_action is not None:
@@ -119,7 +148,27 @@ class ProjectManagerAgent:
                 any(not isinstance(name, str) or name not in TOOL_CONTRACTS
                     for name in required_tools)):
             return self._result("invalid_input", "Invalid required tools.")
+        # היישום מגדיר פעולות מדויקות; אין להסיק מזהה Issue ממזהה משימה שהמודל המציא.
+        if required_writes is None:
+            required_writes = ()
+        if not isinstance(required_writes, (list, tuple)):
+            return self._result("invalid_input", "Invalid required writes.")
+        try:
+            targets = set()
+            for action in required_writes:
+                if (not isinstance(action, dict) or set(action) != {"tool_name", "inputs"}
+                        or not isinstance(action["tool_name"], str)
+                        or action["tool_name"] not in WRITE_NAMES):
+                    return self._result("invalid_input", "Invalid required writes.")
+                validate(action["inputs"], TOOL_CONTRACTS[action["tool_name"]]["input_schema"])
+                target = self._write_target(action)
+                if target in targets:
+                    return self._result("invalid_input", "Duplicate required write target.")
+                targets.add(target)
+        except ValidationError:
+            return self._result("invalid_input", "Invalid required writes.")
         self.required_tools = tuple(dict.fromkeys(required_tools))
+        self.required_writes = tuple(deepcopy(required_writes))
         self.state.steps_used = 0
         self.trace = []
         self.last_tool_result = None
@@ -189,9 +238,14 @@ class ProjectManagerAgent:
                     return self._finish("invalid_decision", "Invalid model message.")
                 if action == "final":
                     missing = self._missing_required_tools()
-                    if missing:
-                        self._record("completion_check_failed", missing_required_tools=missing)
-                        return self._finish("incomplete", "Required tools not completed: " + ", ".join(missing))
+                    missing_writes = self._missing_required_writes()
+                    if missing or missing_writes:
+                        self._record("completion_check_failed", missing_required_tools=missing,
+                                     missing_required_writes=missing_writes)
+                        message = "Required tools not completed: " + ", ".join(missing)
+                        if missing_writes:
+                            message += f"; required writes remaining: {len(missing_writes)}"
+                        return self._finish("incomplete", message)
                 statuses = {"final": "completed", "clarify": "needs_clarification",
                             "out_of_scope": "out_of_scope"}
                 return self._finish(statuses[action], message)
