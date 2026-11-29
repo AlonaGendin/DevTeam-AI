@@ -1,4 +1,8 @@
-"""פונקציות הרצה והצגת תוצאות עבור מחברת קולב"""
+"""
+
+פונקציות הרצה והצגת תוצאות עבור מחברת קולב
+
+"""
 
 import json
 import os
@@ -197,7 +201,7 @@ def show_retry_demo():
 
     # טעינת תוצאות ההדגמה
     report = json.loads(
-        Path("traces/retry_demo.json").read_text(encoding="utf-8")
+        Path("docs/traces/retry_demo.json").read_text(encoding="utf-8")
     )
 
     # יצירת טבלת סיכום
@@ -366,7 +370,7 @@ def show_security_demo():
 
     # טעינת תוצאות בדיקות האבטחה
     report = json.loads(
-        Path("traces/security_demo.json").read_text(encoding="utf-8")
+        Path("docs/traces/security_demo.json").read_text(encoding="utf-8")
     )
 
     # הגדרת שמות התרחישים בעברית
@@ -537,7 +541,7 @@ def show_interactive_demo():
         "trace": agent.trace
     }
 
-    path = Path("traces/gemini_demo.json")
+    path = Path("docs/traces/gemini_demo.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2),

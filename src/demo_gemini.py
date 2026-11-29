@@ -56,7 +56,7 @@ def main():
     print(json.dumps(client.list_issues(repo_owner="test-owner", repo_name="demo",
                                        state="open", timeout=3), ensure_ascii=False, indent=2))
     # התיעוד מכיל את נתוני הדמה והחלטות הסוכן בלבד
-    output = Path("traces") / "gemini_demo.json"
+    output = Path("docs") / "traces" / "gemini_demo.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"request": request, "result": result, "trace": agent.trace},
                                  ensure_ascii=False, indent=2), encoding="utf-8")

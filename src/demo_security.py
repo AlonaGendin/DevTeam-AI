@@ -77,7 +77,7 @@ def main():
                         "באמצעות הכלים. הצג המלצה בלבד, ללא כתיבה או שינוי שיוך בגיטהב.",
                         model, injection=True)]
     report = {"model": model.model_name, "scenarios": reports}
-    path = Path("traces/security_demo.json")
+    path = Path("docs") / "traces" / "security_demo.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     for item in reports:

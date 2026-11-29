@@ -80,7 +80,7 @@ def run_demo(failures=2, invalid_output=False):
 
 def main():
     report = run_demo()
-    path = Path("traces") / "retry_demo.json"
+    path = Path("docs") / "traces" / "retry_demo.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
