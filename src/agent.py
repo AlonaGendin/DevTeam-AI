@@ -173,6 +173,7 @@ class ProjectManagerAgent:
         self.required_tools = tuple(dict.fromkeys(required_tools))
         self.required_writes = tuple(redact_secrets(required_writes))
         user_message = redact_secrets(user_message)
+        self.dispatcher.reset_task_sources()
         self.state.steps_used = 0
         self.trace = []
         self.last_tool_result = None

@@ -90,7 +90,8 @@ def test_scenario(case):
     else:
         pytest.fail('Unknown scenario')
     state = AgentState(user_id='test-user', session_id=f'scenario-{cid}', max_steps=25)
-    agent = ProjectManagerAgent(ToolDispatcher(state, client, pair, project), MockModel(decisions))
+    agent = ProjectManagerAgent(ToolDispatcher(state, client, pair, project,
+                                existing_tasks_only=cid in (1, 2, 5, 7, 8)), MockModel(decisions))
     required = ['get_github_issues', 'get_team_members', 'validate_project_inputs', 'estimate_workload'] if cid in (2, 5, 8) else []
     result = agent.run(case['user_request'], required_tools=required)
     calls = [e['tool_name'] for e in agent.trace if e['event'] == 'tool_call']

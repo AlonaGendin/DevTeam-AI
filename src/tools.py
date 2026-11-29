@@ -6,6 +6,7 @@
 
 from copy import deepcopy
 from jsonschema import validate, ValidationError
+from src.redaction import redact_secrets
 
 from src.read_tools import (
     get_github_issues, get_github_issues_tool,
@@ -45,12 +46,33 @@ def get_tool_contracts():
 
 
 class ToolDispatcher:
-    def __init__(self, state, client, allowed_repo, project):
+    def __init__(self, state, client, allowed_repo, project, existing_tasks_only=False):
         # הנתונים מתקבלים מהיישום ולא מהמודל
         self.state = state
         self.client = client
         self.allowed_repo = tuple(allowed_repo)
         self.project = deepcopy(project)
+        # מצב זה נקבע ביישום לתכנון Issues קיימים בלבד, ולא על ידי המודל.
+        self.existing_tasks_only = existing_tasks_only
+        self.reset_task_sources()
+
+    def reset_task_sources(self):
+        self._source_issues = None
+
+    def _check_task_sources(self, inputs):
+        if not self.existing_tasks_only:
+            return None
+        if self._source_issues is None:
+            return tool_error("source_data_required", "Read existing issues before planning their allocation.")
+        seen = set()
+        for task in inputs["tasks"]:
+            task_id = task["task_id"]
+            if (task_id in seen or task_id not in self._source_issues
+                    or task["title"] != self._source_issues[task_id]):
+                return tool_error("source_task_mismatch",
+                                  "Existing task IDs and titles must match the latest issue read exactly.")
+            seen.add(task_id)
+        return None
 
     def _check_inputs(self, tool_name, inputs):
         if not isinstance(tool_name, str) or tool_name not in TOOL_CONTRACTS:
@@ -94,13 +116,18 @@ class ToolDispatcher:
             return tool_error("approval_pending", "Resolve the pending action first.")
 
         if tool_name == "get_github_issues":
-            return get_github_issues(inputs, self.client, self.allowed_repo)
+            self.reset_task_sources()
+            result = get_github_issues(inputs, self.client, self.allowed_repo)
+            if result["status"] == "ok":
+                self._source_issues = {str(issue["id"]): issue["title"]
+                                       for issue in redact_secrets(result["data"]["issues"])}
+            return result
         if tool_name == "get_team_members":
             return get_team_members(inputs, self.project)
         if tool_name == "estimate_workload":
-            return estimate_workload(inputs)
+            return self._check_task_sources(inputs) or estimate_workload(inputs)
         if tool_name == "validate_project_inputs":
-            return validate_project_inputs(inputs)
+            return self._check_task_sources(inputs) or validate_project_inputs(inputs)
 
         # אין אפשרות להעביר אישור כחלק מפרמטרי הכלי
         result = request_write_approval(self.state, tool_name, inputs)
