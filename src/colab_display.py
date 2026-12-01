@@ -486,8 +486,8 @@ def show_interactive_demo():
             ]
         })
 
-        print("\nשלב 1 - הצגת הפעולה לפני אישור")
-        display(before.style.hide(axis="index"))
+        print("\nשלב 1 - הצגת הפעולה לפני אישור", flush=True)
+        print(before.to_string(index=False), flush=True)
 
         # קבלת אישור מפורש מהמשתמש
         approval = input("האם לאשר את הפעולה? (y/n): ").strip().lower()
