@@ -75,7 +75,7 @@ DevTeam AI הוא סוכן בינה מלאכותית לניהול פרויקטי
 
 ### שכפול המאגר
 
-`git clone -b integration https://github.com/AlonaGendin/DevTeam-AI.git`
+`git clone -b main https://github.com/AlonaGendin/DevTeam-AI.git`
 
 `cd DevTeam-AI`
 
@@ -133,7 +133,7 @@ DevTeam AI הוא סוכן בינה מלאכותית לניהול פרויקטי
 
 ## הרצה באמצעות Google Colab
 
-[פתיחת מחברת ההרצה וההדגמה](https://colab.research.google.com/github/AlonaGendin/DevTeam-AI/blob/integration/DevTeam_AI_Demo.ipynb)
+[פתיחת מחברת ההרצה וההדגמה](https://colab.research.google.com/github/AlonaGendin/DevTeam-AI/blob/main/DevTeam_AI_Demo.ipynb)
 
 המחברת כוללת התקנת ספריות, בדיקות אוטומטיות, ניסויים והדגמות של יכולות המערכת
 
