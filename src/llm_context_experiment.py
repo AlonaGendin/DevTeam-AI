@@ -19,6 +19,7 @@ import time
 
 from dotenv import load_dotenv
 from src.redaction import redact_secrets
+from src.model_schemas import parse_model_json, validate_context_answer
 from google import genai
 from google.genai import types
 
@@ -131,7 +132,8 @@ def ask_model(client, context):
     elapsed_time = time.perf_counter() - start_time
 
     # המרת תשובת המודל למילון
-    answer = redact_secrets(json.loads(response.text))
+    answer = redact_secrets(parse_model_json(response.text))
+    validate_context_answer(answer)
 
     # קבלת מספר הטוקנים בפועל מהמודל
     tokens = response.usage_metadata.prompt_token_count

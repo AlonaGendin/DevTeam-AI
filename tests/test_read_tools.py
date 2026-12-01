@@ -139,6 +139,27 @@ def test_team_invalid_data():
     assert_error(get_team_members({"project_id": "p1"}, data), "invalid_project_data")
 
 
+@pytest.mark.parametrize("project_data", [
+    None, [], "invalid", 0, {}, {"project_id": None}, {"project_id": ""},
+    {"project_id": 12}, {"project_id": "p1", "members": None},
+    {"project_id": "p1", "members": [None]},
+])
+def test_team_corrupt_project_returns_schema_valid_error(project_data):
+    result = get_team_members({"project_id": "p1"}, project_data)
+    assert_error(result, "invalid_project_data")
+    assert result["error"]["retryable"] is False
+    validate(result, get_team_members_tool["output_schema"])
+
+
+@pytest.mark.parametrize("hours", [None, 0])
+def test_team_preserves_missing_and_zero_hours_semantics(hours):
+    data = {"project_id": "p1", "members": [{"login": "dev-a", "hours": hours}]}
+    result = get_team_members({"project_id": "p1"}, data)
+    validate(result, get_team_members_tool["output_schema"])
+    assert result["data"]["missing_hours"] == (["dev-a"] if hours is None else [])
+    assert result["data"]["members"] == data["members"]
+
+
 # כלי 3 – שיבוץ ובדיקת החיבור לכלי 4
 
 def test_workload_success():

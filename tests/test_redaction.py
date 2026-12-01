@@ -148,13 +148,16 @@ def test_gemini_adapter_filters_direct_context_contracts_and_response():
 
 
 def test_context_experiment_filters_prompt_and_answer():
-    from src.llm_context_experiment import ask_model
+    from src.llm_context_experiment import ask_model, EXPECTED_ANSWER
+    expected = deepcopy(EXPECTED_ANSWER)
+    expected["tasks"][0]["title"] = GITHUB_TOKEN
     sdk = SimpleNamespace(models=SimpleNamespace(generate_content=Mock(return_value=SimpleNamespace(
-        text=json.dumps({"message": GITHUB_TOKEN}),
+        text=json.dumps(expected),
         usage_metadata=SimpleNamespace(prompt_token_count=12)))))
     answer, tokens, elapsed = ask_model(sdk, {"notes": {"pasted": GOOGLE_KEY}})
     assert GOOGLE_KEY not in sdk.models.generate_content.call_args.kwargs["contents"]
-    assert answer == {"message": REDACTED}
+    expected["tasks"][0]["title"] = REDACTED
+    assert answer == expected
     assert tokens == 12 and elapsed >= 0
 
 

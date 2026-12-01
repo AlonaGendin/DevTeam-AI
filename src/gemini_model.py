@@ -8,6 +8,7 @@ import json
 import os
 from src.prompts import SYSTEM_PROMPT
 from src.redaction import redact_secrets
+from src.model_schemas import parse_model_json, validate_model_decision
 
 
 class GeminiModel:
@@ -36,7 +37,6 @@ class GeminiModel:
             },
         )
         # המודל רק מציע החלטה. לולאת הסוכן והנתב בודקים ומבצעים אותה
-        decision = json.loads(response.text)
-        if not isinstance(decision, dict):
-            raise ValueError("Model decision must be a JSON object.")
-        return redact_secrets(decision)
+        decision = redact_secrets(parse_model_json(response.text))
+        validate_model_decision(decision)
+        return decision

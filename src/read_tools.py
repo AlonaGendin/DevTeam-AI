@@ -185,6 +185,10 @@ def get_team_members(inputs, project):
     except SchemaValidationError as error:
         return github_issues_error("invalid_input", error.message)
 
+    if (not isinstance(project, dict) or not isinstance(project.get("project_id"), str)
+            or not project["project_id"].strip()):
+        return github_issues_error("invalid_project_data", "Project must contain a nonempty project_id.")
+
     if inputs["project_id"] != project.get("project_id"):
         return github_issues_error(
             "permission_denied",

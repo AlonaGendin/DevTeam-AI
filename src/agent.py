@@ -11,6 +11,7 @@ from jsonschema import validate, ValidationError
 from src.tools import WRITE_NAMES, TOOL_CONTRACTS, get_tool_contracts
 from src.memory import save_note, get_note, build_full_context, build_reduced_context
 from src.redaction import redact_secrets
+from src.model_schemas import InvalidModelOutput, validate_model_decision
 
 
 class ProjectManagerAgent:
@@ -222,6 +223,8 @@ class ProjectManagerAgent:
             try:
                 decision = redact_secrets(self.model.decide(self._context(), get_tool_contracts()))
 
+            except InvalidModelOutput:
+                return self._finish("invalid_decision", "Invalid model decision.")
             except Exception as error:
                 # תיעוד סוג השגיאה ללא חשיפת מידע רגיש
                 self._record(
@@ -232,6 +235,10 @@ class ProjectManagerAgent:
 
                 return self._finish("model_error", "Model call failed.")
             self._record("model_decision", decision=decision)
+            try:
+                validate_model_decision(decision)
+            except InvalidModelOutput:
+                return self._finish("invalid_decision", "Invalid model decision.")
             if not isinstance(decision, dict):
                 return self._finish("invalid_decision", "Invalid model decision.")
             action = decision.get("action")
