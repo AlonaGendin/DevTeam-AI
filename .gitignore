@@ -1,0 +1,12 @@
+.venv/
+venv/
+env/
+AGENTS.md
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+.vscode/
+.env

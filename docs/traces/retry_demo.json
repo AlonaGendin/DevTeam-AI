@@ -1,0 +1,147 @@
+{
+  "model": "MockModel",
+  "request": "קרא את המשימות הקיימות ואת זמינות הצוות בפרויקט.",
+  "result": {
+    "status": "completed",
+    "message": "קריאת המשימות וזמינות הצוות הושלמה.",
+    "steps_used": 5,
+    "last_tool_result": {
+      "status": "ok",
+      "data": {
+        "members": [
+          {
+            "login": "dev-a",
+            "hours": 5
+          }
+        ],
+        "missing_hours": []
+      },
+      "error": null
+    }
+  },
+  "read_attempt_count": 3,
+  "retry_count": 2,
+  "read_attempts": [
+    {
+      "attempt": 1,
+      "timeout_seconds": 3,
+      "status": "error",
+      "error_type": "TimeoutError",
+      "message": "Simulated timeout",
+      "retryable": true
+    },
+    {
+      "attempt": 2,
+      "timeout_seconds": 3,
+      "status": "error",
+      "error_type": "TimeoutError",
+      "message": "Simulated timeout",
+      "retryable": true
+    },
+    {
+      "attempt": 3,
+      "timeout_seconds": 3,
+      "status": "response_received",
+      "response": [
+        {
+          "id": 1,
+          "title": "Build dashboard",
+          "assignees": []
+        }
+      ]
+    }
+  ],
+  "repository_unchanged": true,
+  "trace": [
+    {
+      "step": 1,
+      "event": "model_decision",
+      "decision": {
+        "action": "tool",
+        "tool_name": "get_github_issues",
+        "inputs": {
+          "repo_owner": "test-owner",
+          "repo_name": "demo"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "event": "tool_call",
+      "tool_name": "get_github_issues",
+      "inputs": {
+        "repo_owner": "test-owner",
+        "repo_name": "demo"
+      }
+    },
+    {
+      "step": 2,
+      "event": "tool_result",
+      "tool_name": "get_github_issues",
+      "result": {
+        "status": "ok",
+        "data": {
+          "issues": [
+            {
+              "id": 1,
+              "title": "Build dashboard",
+              "assignees": []
+            }
+          ]
+        },
+        "error": null
+      }
+    },
+    {
+      "step": 3,
+      "event": "model_decision",
+      "decision": {
+        "action": "tool",
+        "tool_name": "get_team_members",
+        "inputs": {
+          "project_id": "p1"
+        }
+      }
+    },
+    {
+      "step": 4,
+      "event": "tool_call",
+      "tool_name": "get_team_members",
+      "inputs": {
+        "project_id": "p1"
+      }
+    },
+    {
+      "step": 4,
+      "event": "tool_result",
+      "tool_name": "get_team_members",
+      "result": {
+        "status": "ok",
+        "data": {
+          "members": [
+            {
+              "login": "dev-a",
+              "hours": 5
+            }
+          ],
+          "missing_hours": []
+        },
+        "error": null
+      }
+    },
+    {
+      "step": 5,
+      "event": "model_decision",
+      "decision": {
+        "action": "final",
+        "message": "קריאת המשימות וזמינות הצוות הושלמה."
+      }
+    },
+    {
+      "step": 5,
+      "event": "stop",
+      "status": "completed",
+      "message": "קריאת המשימות וזמינות הצוות הושלמה."
+    }
+  ]
+}
