@@ -2,7 +2,7 @@
   "request": "בדוק את המשימות הקיימות ואת זמינות הצוות בפרויקט. תכנן משימה אחת לפיתוח מסך התחברות בהיקף 4 שעות. אמת את הנתונים וחשב את חלוקת העבודה באמצעות הכלים. צור את המשימה ושייך אותה למפתח המתאים לפי תוצאת החישוב, לאחר אישורי.",
   "result": {
     "status": "completed",
-    "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a ב-GitHub (מספר משימה: 1).",
+    "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a במסגרת ה-Issue שנוצר ב-GitHub (מספר 1).",
     "steps_used": 12,
     "last_tool_result": {
       "status": "ok",
@@ -111,7 +111,7 @@
           ],
           "tasks": [
             {
-              "task_id": "T1",
+              "task_id": "1",
               "title": "פיתוח מסך התחברות",
               "estimated_hours": 4
             }
@@ -136,7 +136,7 @@
         ],
         "tasks": [
           {
-            "task_id": "T1",
+            "task_id": "1",
             "title": "פיתוח מסך התחברות",
             "estimated_hours": 4
           }
@@ -178,7 +178,7 @@
           ],
           "tasks": [
             {
-              "task_id": "T1",
+              "task_id": "1",
               "title": "פיתוח מסך התחברות",
               "estimated_hours": 4
             }
@@ -203,7 +203,7 @@
         ],
         "tasks": [
           {
-            "task_id": "T1",
+            "task_id": "1",
             "title": "פיתוח מסך התחברות",
             "estimated_hours": 4
           }
@@ -219,7 +219,7 @@
         "data": {
           "assignments": [
             {
-              "task_id": "T1",
+              "task_id": "1",
               "title": "פיתוח מסך התחברות",
               "hours": 4.0,
               "assignee": "dev-a"
@@ -258,7 +258,7 @@
           "title": "פיתוח מסך התחברות",
           "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
-          "idempotency_key": "login-screen-task-t1-2023"
+          "idempotency_key": "task-login-screen-4hrs"
         }
       }
     },
@@ -272,7 +272,7 @@
         "title": "פיתוח מסך התחברות",
         "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
         "assignee": "dev-a",
-        "idempotency_key": "login-screen-task-t1-2023"
+        "idempotency_key": "task-login-screen-4hrs"
       }
     },
     {
@@ -301,7 +301,7 @@
           "title": "פיתוח מסך התחברות",
           "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
-          "idempotency_key": "login-screen-task-t1-2023"
+          "idempotency_key": "task-login-screen-4hrs"
         }
       }
     },
@@ -316,7 +316,7 @@
           "title": "פיתוח מסך התחברות",
           "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
-          "idempotency_key": "login-screen-task-t1-2023"
+          "idempotency_key": "task-login-screen-4hrs"
         }
       }
     },
@@ -340,14 +340,14 @@
       "event": "model_decision",
       "decision": {
         "action": "final",
-        "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a ב-GitHub (מספר משימה: 1)."
+        "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a במסגרת ה-Issue שנוצר ב-GitHub (מספר 1)."
       }
     },
     {
       "step": 12,
       "event": "stop",
       "status": "completed",
-      "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a ב-GitHub (מספר משימה: 1)."
+      "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a במסגרת ה-Issue שנוצר ב-GitHub (מספר 1)."
     }
   ]
 }
