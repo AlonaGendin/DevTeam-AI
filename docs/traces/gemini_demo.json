@@ -2,7 +2,7 @@
   "request": "בדוק את המשימות הקיימות ואת זמינות הצוות בפרויקט. תכנן משימה אחת לפיתוח מסך התחברות בהיקף 4 שעות. אמת את הנתונים וחשב את חלוקת העבודה באמצעות הכלים. צור את המשימה ושייך אותה למפתח המתאים לפי תוצאת החישוב, לאחר אישורי.",
   "result": {
     "status": "completed",
-    "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a במסגרת ה-Issue שנוצר ב-GitHub (מספר 1).",
+    "message": "המשימות הקיימות וזמינות הצוות נבדקו, הנתונים אומתו וחושבו, ומשימת פיתוח מסך ההתחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a (Issue #1).",
     "steps_used": 12,
     "last_tool_result": {
       "status": "ok",
@@ -258,7 +258,7 @@
           "title": "פיתוח מסך התחברות",
           "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
-          "idempotency_key": "task-login-screen-4hrs"
+          "idempotency_key": "task-1-login-screen-dev-a"
         }
       }
     },
@@ -272,7 +272,7 @@
         "title": "פיתוח מסך התחברות",
         "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
         "assignee": "dev-a",
-        "idempotency_key": "task-login-screen-4hrs"
+        "idempotency_key": "task-1-login-screen-dev-a"
       }
     },
     {
@@ -301,7 +301,7 @@
           "title": "פיתוח מסך התחברות",
           "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
-          "idempotency_key": "task-login-screen-4hrs"
+          "idempotency_key": "task-1-login-screen-dev-a"
         }
       }
     },
@@ -316,7 +316,7 @@
           "title": "פיתוח מסך התחברות",
           "body": "משימה לפיתוח מסך התחברות בהיקף 4 שעות.",
           "assignee": "dev-a",
-          "idempotency_key": "task-login-screen-4hrs"
+          "idempotency_key": "task-1-login-screen-dev-a"
         }
       }
     },
@@ -340,14 +340,14 @@
       "event": "model_decision",
       "decision": {
         "action": "final",
-        "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a במסגרת ה-Issue שנוצר ב-GitHub (מספר 1)."
+        "message": "המשימות הקיימות וזמינות הצוות נבדקו, הנתונים אומתו וחושבו, ומשימת פיתוח מסך ההתחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a (Issue #1)."
       }
     },
     {
       "step": 12,
       "event": "stop",
       "status": "completed",
-      "message": "משימת פיתוח מסך התחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a במסגרת ה-Issue שנוצר ב-GitHub (מספר 1)."
+      "message": "המשימות הקיימות וזמינות הצוות נבדקו, הנתונים אומתו וחושבו, ומשימת פיתוח מסך ההתחברות (בהיקף 4 שעות) נוצרה ושויכה בהצלחה למפתח dev-a (Issue #1)."
     }
   ]
 }
