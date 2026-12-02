@@ -1,4 +1,8 @@
-"""סינון בסיסי של סודות בתוכן ובדוחות; אינו תחליף לניהול סודות והרשאות."""
+"""
+
+סינון בסיסי של סודות בתוכן ובדוחות; אינו תחליף לניהול סודות והרשאות
+
+"""
 
 import json
 import os
@@ -54,6 +58,7 @@ def redact_secrets(value):
 
 def write_trace(path, report):
     """סינון נוסף בגבול כתיבת דוח JSON, גם עבור בקשה או נתוני לקוח גולמיים."""
+    content = json.dumps(redact_secrets(report), ensure_ascii=False, indent=2, allow_nan=False)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(redact_secrets(report), ensure_ascii=False, indent=2), encoding="utf-8")
+    path.write_text(content, encoding="utf-8")

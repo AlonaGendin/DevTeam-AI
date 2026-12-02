@@ -7,6 +7,7 @@
 from copy import deepcopy
 from jsonschema import validate, ValidationError
 from src.redaction import redact_secrets
+from src.tool_validation import is_json_data, validate_tool_output, WRITE_RESPONSE_ERROR
 
 from src.read_tools import (
     get_github_issues, get_github_issues_tool,
@@ -74,9 +75,17 @@ class ToolDispatcher:
             seen.add(task_id)
         return None
 
+    def _validate_output(self, tool_name, result):
+        return validate_tool_output(
+            result, TOOL_CONTRACTS[tool_name]["output_schema"],
+            message=WRITE_RESPONSE_ERROR if tool_name in WRITE_NAMES else None,
+        )
+
     def _check_inputs(self, tool_name, inputs):
         if not isinstance(tool_name, str) or tool_name not in TOOL_CONTRACTS:
             return tool_error("invalid_tool", "Tool is not allowed.")
+        if not is_json_data(inputs):
+            return tool_error("invalid_input", "Inputs must contain only valid JSON values.")
         try:
             validate(instance=inputs, schema=TOOL_CONTRACTS[tool_name]["input_schema"])
         except ValidationError as error:
@@ -89,6 +98,11 @@ class ToolDispatcher:
                 return tool_error("permission_denied", "Repository is not allowed.")
                 # הגבלת שיוך משימות לחברי הצוות המוגדרים בפרויקט
         if tool_name in WRITE_NAMES:
+            if not isinstance(self.project, dict) or not is_json_data(self.project):
+                return tool_error("invalid_project_data", "Project must contain only valid JSON values.")
+            project_result = get_team_members({"project_id": self.project.get("project_id", "")}, self.project)
+            if project_result["status"] != "ok":
+                return tool_error("invalid_project_data", "Project members must be valid before writing.")
             assignee = inputs.get("assignee")
 
             allowed_members = {
@@ -117,23 +131,27 @@ class ToolDispatcher:
 
         if tool_name == "get_github_issues":
             self.reset_task_sources()
-            result = get_github_issues(inputs, self.client, self.allowed_repo)
+            result = self._validate_output(
+                tool_name, get_github_issues(inputs, self.client, self.allowed_repo))
             if result["status"] == "ok":
                 self._source_issues = {str(issue["id"]): issue["title"]
                                        for issue in redact_secrets(result["data"]["issues"])}
             return result
         if tool_name == "get_team_members":
-            return get_team_members(inputs, self.project)
+            return self._validate_output(tool_name, get_team_members(inputs, self.project))
         if tool_name == "estimate_workload":
-            return self._check_task_sources(inputs) or estimate_workload(inputs)
+            return self._validate_output(
+                tool_name, self._check_task_sources(inputs) or estimate_workload(inputs))
         if tool_name == "validate_project_inputs":
-            return self._check_task_sources(inputs) or validate_project_inputs(inputs)
+            return self._validate_output(
+                tool_name, self._check_task_sources(inputs) or validate_project_inputs(inputs))
 
         # אין אפשרות להעביר אישור כחלק מפרמטרי הכלי
         result = request_write_approval(self.state, tool_name, inputs)
         if result["status"] != "ok":
             return result
-        return tool_error("approval_required", "Explicit user approval is required.")
+        return self._validate_output(
+            tool_name, tool_error("approval_required", "Explicit user approval is required."))
 
     def resolve_approval(self, approved):
         """המשך פעולה ממתינה בעקבות החלטת משתמש מהממשק בלבד"""
@@ -155,4 +173,5 @@ class ToolDispatcher:
             return result
         if not approved:
             return tool_error("approval_rejected", "The user rejected the action.")
-        return execute_approved_write(self.state, name, inputs, self.client)
+        return self._validate_output(
+            name, execute_approved_write(self.state, name, inputs, self.client))

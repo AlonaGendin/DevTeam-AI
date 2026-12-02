@@ -1,4 +1,10 @@
-"""אימות זהות Issues מול תוצאת קריאה מהימנה, ללא קריאה למודל אמיתי."""
+"""
+
+אימות זהות 
+Issues 
+מול תוצאת קריאה מהימנה, ללא קריאה למודל אמיתי
+
+"""
 
 from copy import deepcopy
 from unittest.mock import Mock

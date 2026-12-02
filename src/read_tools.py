@@ -7,6 +7,7 @@
 
 from decimal import Decimal
 from src.mock_write import MockGitHubError
+from src.tool_validation import is_json_data, is_transient_error, validate_tool_output, client_error_type
 from jsonschema import ValidationError as SchemaValidationError, validate
 from src.write_tools import build_output_schema, validate_project_inputs, validate_project_inputs_tool
 
@@ -113,6 +114,8 @@ get_github_issues_tool = {
 
 
 def get_github_issues(inputs, client, allowed_repo):
+    if not is_json_data(inputs):
+        return github_issues_error("invalid_input", "Inputs must contain only valid JSON values.")
     try:
         validate(instance=inputs, schema=get_github_issues_tool["input_schema"])
     except SchemaValidationError as error:
@@ -147,20 +150,16 @@ def get_github_issues(inputs, client, allowed_repo):
             )
 
         except MockGitHubError as error:
+            if is_transient_error(error):
+                if attempt < MAX_READ_ATTEMPTS:
+                    continue
+                return github_issues_error("transient_failure", str(error), retryable=True)
             # כשל קבוע אינו מצדיק ניסיון חוזר.
-            return github_issues_error(error.error_type, str(error))
+            return github_issues_error(client_error_type(error), str(error))
 
         result = success({"issues": issues})
 
-        try:
-            validate(
-                instance=result,
-                schema=get_github_issues_tool["output_schema"],
-            )
-        except SchemaValidationError as error:
-            return github_issues_error("invalid_output", error.message)
-
-        return result
+        return validate_tool_output(result, get_github_issues_tool["output_schema"])
 
 
 # כלי 2 – קריאת חברי צוות וזמינות
@@ -180,6 +179,8 @@ get_team_members_tool = {
 
 
 def get_team_members(inputs, project):
+    if not is_json_data(inputs):
+        return github_issues_error("invalid_input", "Inputs must contain only valid JSON values.")
     try:
         validate(instance=inputs, schema=get_team_members_tool["input_schema"])
     except SchemaValidationError as error:
@@ -194,6 +195,9 @@ def get_team_members(inputs, project):
             "permission_denied",
             "The requested project is not the active project.",
         )
+
+    if not is_json_data(project):
+        return github_issues_error("invalid_project_data", "Project must contain only valid JSON values.")
 
     saved_members = project.get("members", [])
     if not isinstance(saved_members, list):
@@ -219,12 +223,8 @@ def get_team_members(inputs, project):
 
     result = success({"members": members, "missing_hours": missing_hours})
 
-    try:
-        validate(instance=result, schema=get_team_members_tool["output_schema"])
-    except SchemaValidationError as error:
-        return github_issues_error("invalid_project_data", error.message)
-
-    return result
+    return validate_tool_output(result, get_team_members_tool["output_schema"],
+                                error_type="invalid_project_data")
 
 
 # כלי 3 – שיבוץ משימות לפי זמינות
@@ -365,9 +365,4 @@ def estimate_workload(inputs):
         "unassigned_hours": float(unassigned_hours),
     })
 
-    try:
-        validate(instance=result, schema=estimate_workload_tool["output_schema"])
-    except SchemaValidationError as error:
-        return github_issues_error("invalid_output", error.message)
-
-    return result
+    return validate_tool_output(result, estimate_workload_tool["output_schema"])

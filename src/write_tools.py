@@ -1,4 +1,5 @@
 """
+
 קובץ זה מכיל את חוזי הכלים ואת מימוש הכלים הבאים
 - validate_project_inputs: בדיקת תקינות נתוני הצוות והמשימות
 - create_github_issue: יצירת משימה חדשה ב-גיטהב
@@ -11,6 +12,9 @@
 
 from jsonschema import validate, ValidationError
 from src.mock_write import MockGitHubError
+from src.tool_validation import (
+    is_json_data, validate_tool_output, json_error, client_error_type, WRITE_RESPONSE_ERROR,
+)
 
 # מגבלת זמן פנימית לבקשת כתיבה; אינה פרמטר שהמודל יכול לשנות.
 WRITE_TIMEOUT_SECONDS = 3
@@ -241,6 +245,8 @@ update_github_issue_tool["output_schema"] = (
 )
 
 def validate_project_inputs(inputs):
+    if not is_json_data(inputs):
+        return json_error("invalid_input", "Inputs must contain only valid JSON values.")
 
     # בדיקת תקינות הקלט מול הסכמה
     try:
@@ -296,7 +302,7 @@ def validate_project_inputs(inputs):
     capacity_gap = max(0, total_required - total_available)
 
     # החזרת תוצאה מובנית
-    return {
+    result = {
         "status": "ok",
         "data": {
             "valid": True,
@@ -307,10 +313,14 @@ def validate_project_inputs(inputs):
         },
         "error": None
     }
+    return validate_tool_output(result, validate_project_inputs_tool["output_schema"])
 
 
 def create_github_issue(inputs, client, approved=False):
     """יצירת משימה חדשה לאחר אימות קלט ואישור אנושי."""
+
+    if not is_json_data(inputs):
+        return json_error("invalid_input", "Inputs must contain only valid JSON values.")
 
     # בדיקת תקינות הקלט מול חוזה הכלי
     try:
@@ -345,8 +355,10 @@ def create_github_issue(inputs, client, approved=False):
     # יצירת המשימה באמצעות הלקוח המדומה
     try:
         issue = client.create_issue(**inputs, timeout=WRITE_TIMEOUT_SECONDS)
+        if not is_json_data(issue):
+            return json_error("invalid_output", WRITE_RESPONSE_ERROR)
 
-        return {
+        return validate_tool_output({
             "status": "ok",
             "data": {
                 "issue_id": issue["issue_id"],
@@ -355,23 +367,28 @@ def create_github_issue(inputs, client, approved=False):
                 "html_url": issue["html_url"]
             },
             "error": None
-        }
+        }, create_github_issue_tool["output_schema"], message=WRITE_RESPONSE_ERROR)
 
     # טיפול בכשלים ללא ניסיון חוזר אוטומטי
-    except MockGitHubError as e:
+    except (MockGitHubError, TimeoutError, ConnectionError) as e:
         return {
             "status": "error",
             "data": None,
             "error": {
-                "type": e.error_type,
+                "type": client_error_type(e),
                 "message": str(e),
                 "retryable": False
             }
         }
+    except (KeyError, TypeError, IndexError):
+        return json_error("invalid_output", WRITE_RESPONSE_ERROR)
 
 
 def update_github_issue(inputs, client, approved=False):
     """עדכון שיוך משימה קיימת לאחר אימות קלט ואישור אנושי."""
+
+    if not is_json_data(inputs):
+        return json_error("invalid_input", "Inputs must contain only valid JSON values.")
 
     # בדיקת תקינות הקלט מול חוזה הכלי
     try:
@@ -406,8 +423,10 @@ def update_github_issue(inputs, client, approved=False):
     # עדכון שיוך המשימה באמצעות הלקוח המדומה
     try:
         result = client.update_issue(**inputs, timeout=WRITE_TIMEOUT_SECONDS)
+        if not is_json_data(result):
+            return json_error("invalid_output", WRITE_RESPONSE_ERROR)
 
-        return {
+        return validate_tool_output({
             "status": "ok",
             "data": {
                 "issue_number": result["issue_number"],
@@ -415,16 +434,18 @@ def update_github_issue(inputs, client, approved=False):
                 "updated": result["updated"]
             },
             "error": None
-        }
+        }, update_github_issue_tool["output_schema"], message=WRITE_RESPONSE_ERROR)
 
     # טיפול בכשלים ללא ניסיון חוזר אוטומטי
-    except MockGitHubError as e:
+    except (MockGitHubError, TimeoutError, ConnectionError) as e:
         return {
             "status": "error",
             "data": None,
             "error": {
-                "type": e.error_type,
+                "type": client_error_type(e),
                 "message": str(e),
                 "retryable": False
             }
         }
+    except (KeyError, TypeError, IndexError):
+        return json_error("invalid_output", WRITE_RESPONSE_ERROR)
