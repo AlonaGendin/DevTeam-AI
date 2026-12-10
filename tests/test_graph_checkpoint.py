@@ -243,7 +243,8 @@ def test_pending_write_is_preserved_without_new_request_or_approval():
     agent = CheckpointedAgent()
     context = make_context("Create task", [tool("create_github_issue", CREATE)])
     context.client.create_issue = Mock(wraps=context.client.create_issue)
-    original = agent.run_request(user_id="u", thread_id="t", context=context)
+    agent.run_request(user_id="u", thread_id="t", context=context)
+    original = agent.get_state(user_id="u", thread_id="t")
     assert original["status"] == "awaiting_approval"
     assert original["steps_used"] == 2
     assert original["pending_action"]["inputs"] == CREATE

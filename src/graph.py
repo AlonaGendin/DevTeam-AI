@@ -2,6 +2,7 @@
 
 בניית גרף עם לולאת מודל וכלים ושמירת מצב אופציונלית
 בגרף ששומר מצב בקשת הבהרה עוצרת לקבלת תשובה אנושית
+ובקשת כתיבה עוצרת לאישור הפעולה המדויקת
 
 """
 
@@ -11,7 +12,7 @@ from langgraph.runtime import Runtime
 from src.graph_state import DevTeamGraphState
 from src.graph_nodes import (
     GraphContext, initialize_request, check_budget, call_model, execute_tool, finalize,
-    prepare_clarification, ask_user,
+    prepare_clarification, ask_user, prepare_approval, await_approval, prepare_write, execute_write,
 )
 
 
@@ -45,6 +46,26 @@ def route_checkpointed_model(state: DevTeamGraphState) -> str:
     return route_model(state)
 
 
+def route_checkpointed_tool(state: DevTeamGraphState) -> str:
+    """
+
+    מנתב פעולה הממתינה לאישור למסלול העצירה האנושית
+
+    """
+    if state["status"] == "awaiting_approval" and state["pending_action"] is not None:
+        return "approval"
+    return route_status(state)
+
+
+def route_approval(state: DevTeamGraphState) -> str:
+    """
+
+    מנתב החלטה חיובית להכנת הכתיבה ודחייה לסיום מבוקר
+
+    """
+    return "write" if state["status"] == "awaiting_approval" else "finish"
+
+
 def _with_context(function):
     """מחבר צומת רגיל לתלויות ההפעלה של LangGraph בלי לשמור אותן במצב."""
     def node(state: DevTeamGraphState, runtime: Runtime[GraphContext]) -> dict:
@@ -61,7 +82,8 @@ def build_graph(*, recursion_limit: int = 1000, checkpointer=None):
     בונה ומהדר גרף עם תלויות חיצוניות לכל הפעלה
     כאשר מופעלת שמירת מצב מתווסף מסלול עצירה וחידוש לצורך הבהרה
     ללא שמירת מצב נשמר מסלול ההבהרה הקודם שמסיים באופן מבוקר
-    מגבלת המסגרת נפרדת מתקציב הפעולות העסקי ואין מסלול לביצוע כתיבה
+    מגבלת המסגרת נפרדת מתקציב הפעולות העסקי
+    כתיבה דורשת עצירה לאישור ומנגנון חיצוני להגבלת ניסיונות
     לשיחות שמורות עם בדיקת בעלות יש להשתמש במעטפת השיחות
 
     """
@@ -78,8 +100,18 @@ def build_graph(*, recursion_limit: int = 1000, checkpointer=None):
                                       {**AFTER_MODEL, "clarify": "prepare_clarification"})
         builder.add_edge("prepare_clarification", "ask_user")
         builder.add_edge("ask_user", "check_budget")
+        for function in (prepare_approval, await_approval, prepare_write, execute_write):
+            builder.add_node(function.__name__, _with_context(function))
+        builder.add_conditional_edges("execute_tool", route_checkpointed_tool,
+                                      {**AFTER_TOOL, "approval": "prepare_approval"})
+        builder.add_edge("prepare_approval", "await_approval")
+        builder.add_conditional_edges("await_approval", route_approval,
+                                      {"write": "prepare_write", "finish": "finalize"})
+        builder.add_conditional_edges("prepare_write", route_status,
+                                      {"continue": "execute_write", "finish": "finalize"})
+        builder.add_conditional_edges("execute_write", route_status, AFTER_TOOL)
     else:
         builder.add_conditional_edges("call_model", route_model, AFTER_MODEL)
-    builder.add_conditional_edges("execute_tool", route_status, AFTER_TOOL)
+        builder.add_conditional_edges("execute_tool", route_status, AFTER_TOOL)
     builder.add_edge("finalize", END)
     return builder.compile(checkpointer=checkpointer).with_config({"recursion_limit": recursion_limit})

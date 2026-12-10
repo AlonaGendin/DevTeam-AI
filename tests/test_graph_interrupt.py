@@ -285,7 +285,8 @@ def test_write_approval_cannot_be_resumed_as_clarification():
     agent = CheckpointedAgent()
     context = make_context([tool("create_github_issue", CREATE)])
     context.client.create_issue = Mock(wraps=context.client.create_issue)
-    before = agent.run_request(user_id="u", thread_id="t", context=context)
+    agent.run_request(user_id="u", thread_id="t", context=context)
+    before = agent.get_state(user_id="u", thread_id="t")
     with pytest.raises(ValueError, match="No clarification"):
         agent.resume(user_id="u", thread_id="t", reply="I approve", context=context)
     assert agent.get_state(user_id="u", thread_id="t") == before

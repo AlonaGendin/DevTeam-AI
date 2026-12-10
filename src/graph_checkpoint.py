@@ -13,17 +13,19 @@ Saver
  הפנימיים כנתיב ציבורי העוקף את המעטפת ה
 Saver
  ורישום הבעלות חיים יחד בזיכרון המופע בלבד, אין כאן אחסון בדיסק
-החידוש מיועד להבהרה אנושית בלבד ואינו מבצע פעולה שאושרה
+קיימים ממשקי חידוש נפרדים להבהרה ולהחלטת אישור מפורשת
 
 """
 
 from copy import deepcopy
+from dataclasses import replace
 from threading import RLock
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from src.graph import build_graph
+from src.graph_approval import WriteOnceGuard, validate_approval_reply
 from src.graph_nodes import GraphContext, initialize_request
 from src.graph_state import create_graph_state
 from src.redaction import redact_secrets
@@ -33,7 +35,7 @@ from src.tool_validation import is_json_data
 class CheckpointedAgent:
     """
 
-    מנהל שיחות עצמאיות עם שמירת מצב וחידוש לצורך הבהרה בלבד
+    מנהל שיחות עצמאיות עם שמירת מצב וחידוש להבהרה או לאישור אנושי
     מצב ההרצה נשמר במקום אחד ומילון הבעלות מכיל שיוך קבוע בלבד
     נעילה מגינה על בדיקת הבעלות ועל ההפעלה כפעולה אחת
 
@@ -44,6 +46,7 @@ class CheckpointedAgent:
         self._graph = build_graph(checkpointer=InMemorySaver(), recursion_limit=recursion_limit)
         self._owners: dict[str, str] = {}
         self._lock = RLock()
+        self._write_guard = WriteOnceGuard()
 
     @staticmethod
     def _config(thread_id: str) -> dict:
@@ -111,7 +114,40 @@ class CheckpointedAgent:
             if not isinstance(reply, str) or not reply.strip():
                 raise ValueError("A nonempty clarification reply is required.")
             result = self._graph.invoke(
-                Command(resume=redact_secrets(reply)), self._config(thread_id), context=context,
+                Command(resume=redact_secrets(reply)), self._config(thread_id),
+                context=replace(context, write_guard=self._write_guard),
+            )
+            return deepcopy(result)
+
+    def resume_approval(
+        self, *, user_id: str, thread_id: str, approval_id: str,
+        action: dict, approved: bool, context: GraphContext,
+    ) -> dict:
+        """
+
+        מחדש עצירת אישור בלבד לאחר בדיקת בעלות והחלטה בוליאנית מפורשת
+        נדרשת התאמה למזהה האישור ולפעולה המדויקת שהוצגו למשתמש
+        הפעלה חוזרת או אישור משיחה אחרת נדחים לפני הפעלת הגרף
+        ההחלטה מגיעה מהיישום המהימן ולא מתשובת המודל
+
+        """
+        with self._lock:
+            snapshot = self._owned_snapshot(user_id, thread_id)
+            saved = snapshot.values
+            if not (
+                saved.get("status") == "awaiting_approval"
+                and saved.get("pending_action") is not None
+                and saved.get("approved_action") is None
+                and snapshot.next == ("await_approval",)
+                and any(task.name == "await_approval" and task.interrupts for task in snapshot.tasks)
+            ):
+                raise ValueError("No human approval is awaiting a decision.")
+            reply = validate_approval_reply(saved, {
+                "approval_id": approval_id, "action": action, "approved": approved,
+            })
+            result = self._graph.invoke(
+                Command(resume=reply), self._config(thread_id),
+                context=replace(context, write_guard=self._write_guard), durability="sync",
             )
             return deepcopy(result)
 
@@ -165,5 +201,6 @@ class CheckpointedAgent:
             else:
                 graph_input = initial
             self._owners[thread_id] = user_id
-            result = self._graph.invoke(graph_input, self._config(thread_id), context=context)
+            result = self._graph.invoke(graph_input, self._config(thread_id),
+                                        context=replace(context, write_guard=self._write_guard))
             return deepcopy(result)

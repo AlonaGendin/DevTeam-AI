@@ -13,13 +13,17 @@ import hashlib
 import json
 from copy import deepcopy
 from dataclasses import dataclass
+from uuid import uuid4
 
 from src.agent import ProjectManagerAgent
 from src.graph_state import DevTeamGraphState, reset_trace
+from src.graph_approval import (
+    WriteOnceGuard, current_approval, validate_approval_reply, approved_request, same_action,
+)
 from src.model_schemas import InvalidModelOutput, validate_model_decision
 from src.redaction import redact_secrets
 from src.state import AgentState
-from src.tools import ToolDispatcher, WRITE_NAMES, get_tool_contracts
+from src.tools import ToolDispatcher, WRITE_NAMES, get_tool_contracts, tool_error
 
 
 @dataclass(frozen=True)
@@ -45,6 +49,8 @@ class GraphContext:
     allowed_repo: tuple[str, str]
     project: dict
     existing_tasks_only: bool = False
+    # רישום ניסיונות חיצוני שנשמר אצל מנהל השיחות ולא בתמונת המצב
+    write_guard: WriteOnceGuard | None = None
 
 
 class _InitializeOnlyAgent(ProjectManagerAgent):
@@ -213,6 +219,116 @@ def prepare_clarification(state: DevTeamGraphState, context: GraphContext) -> di
         "messages": [{"role": "assistant", "content": question}],
         "trace": [_event(state, "prepare_clarification", "clarification_requested", question=question)],
     }
+
+
+def prepare_approval(state: DevTeamGraphState, context: GraphContext) -> dict:
+    """
+
+    שומר מזהה אישור חדש והעתק של הפעולה לפני המעבר לצומת העצירה
+    המזהה נוצר כאן ונשמר ולכן צומת העצירה אינו מייצר אותו מחדש בחידוש
+
+    """
+    return {"trace": [_event(
+        state, "prepare_approval", "approval_requested", approval_id=uuid4().hex,
+        action=state["pending_action"],
+    )]}
+
+
+def _write_result(state, agent, action, result, node, *, status, message):
+    """
+
+    שומר תוצאת כתיבה או דחייה באמצעות מנגנון הזיכרון הקיים ומנקה אישורים
+
+    """
+    agent.state.reject_action()
+    agent._save_tool_result(action["tool_name"], result, action["inputs"])
+    return {
+        "status": status, "final_message": message,
+        "pending_action": None, "approved_action": None,
+        "last_tool_result": deepcopy(agent.last_tool_result), "notes": deepcopy(agent.state.notes),
+        "messages": deepcopy(agent.state.messages[len(state["messages"]):]),
+        "trace": [_event(state, node, "tool_result", tool_name=action["tool_name"],
+                         result=agent.last_tool_result)],
+    }
+
+
+def await_approval(state: DevTeamGraphState, context: GraphContext) -> dict:
+    """
+
+    עוצר להצגת מזהה האישור והפעולה המדויקת ללא תופעות לוואי לפני העצירה
+    לאחר החידוש נרשמת החלטה אנושית תקינה בלבד
+    דחייה מטופלת במנגנון הקיים ואינה צורכת צעד כתיבה
+
+    """
+    from langgraph.types import interrupt
+
+    reply = validate_approval_reply(state, interrupt(current_approval(state)))
+    trace = [_event(state, "await_approval", "human_decision", **reply)]
+    if reply["approved"]:
+        return {"trace": trace}
+    agent = _legacy_view(state, context)
+    result = agent.dispatcher.resolve_approval(False)
+    update = _write_result(state, agent, reply["action"], result, "await_approval",
+                           status="approval_rejected", message="The user rejected the action.")
+    update["trace"] = trace + update["trace"]
+    return update
+
+
+def prepare_write(state: DevTeamGraphState, context: GraphContext) -> dict:
+    """
+
+    בודק אישור וצורך צעד לפני נקודת השמירה שקודמת לכתיבה
+    אין בצומת זה קריאה ללקוח החיצוני או צריכת אישור הכלי
+
+    """
+    request = approved_request(state)
+    if state["steps_used"] >= state["run_policy"]["max_steps"]:
+        return _budget_exhausted(state, "prepare_write")
+    step = state["steps_used"] + 1
+    return {"steps_used": step, "status": "running", "final_message": None,
+            "trace": [_event(state, "prepare_write", "write_authorized", step=step,
+                             approval_id=request["approval_id"], action=request["action"])]}
+
+
+def execute_write(state: DevTeamGraphState, context: GraphContext) -> dict:
+    """
+
+    מבצע ניסיון כתיבה אחד בלבד אחרי אישור ותיעוד צריכת הצעד
+    הנתב הקיים מאמת שוב קלט והרשאות וצורך את האישור המדויק פעם אחת
+    כשל או תוצאה לא ודאית מסיימים את הבקשה ללא ניסיון כתיבה חוזר
+
+    """
+    agent = _legacy_view(state, context)
+    action = deepcopy(state["pending_action"])
+    try:
+        request = approved_request(state)
+        authorized = any(
+            event["event"] == "write_authorized"
+            and event.get("approval_id") == request["approval_id"]
+            and event.get("step") == state["steps_used"]
+            and same_action(event.get("action"), request["action"])
+            for event in state["trace"]
+        )
+        if not authorized or not isinstance(context.write_guard, WriteOnceGuard):
+            raise ValueError("A guarded write authorization is required.")
+        if not context.write_guard.claim(request["approval_id"]):
+            raise ValueError("This approval already started a write attempt.")
+    except ValueError:
+        # פעולה חסרה נדחית בלי להמציא קלט כלי לצורך שמירת תוצאה
+        if action is None:
+            return {"status": "tool_error", "pending_action": None, "approved_action": None,
+                    "final_message": "Matching human approval is required.",
+                    "trace": [_event(state, "execute_write", "write_blocked")]}
+        result = tool_error("approval_required", "Write blocked; verify any previous attempt before retrying.")
+    else:
+        try:
+            # הנתב מאמת מחדש ומפעיל את מנגנון צריכת האישור המקורי
+            result = agent.dispatcher.resolve_approval(True)
+        except Exception:
+            result = tool_error("write_outcome_unknown", "Write outcome is unknown; verify it before retrying.")
+    status = "running" if result["status"] == "ok" else "tool_error"
+    message = None if status == "running" else "The approved write failed; verify its outcome. No automatic retry."
+    return _write_result(state, agent, action, result, "execute_write", status=status, message=message)
 
 
 def ask_user(state: DevTeamGraphState, context: GraphContext) -> dict:
