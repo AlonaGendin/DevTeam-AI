@@ -1,0 +1,5866 @@
+{
+  "schema_version": 1,
+  "scenario": "step_limit",
+  "mock_dependencies": true,
+  "generated_at": "2026-12-10T14:16:32.912546+00:00",
+  "versions": {
+    "python": "3.13.18",
+    "langgraph": "1.3.1",
+    "langchain-core": "1.8.5",
+    "pydantic": "2.14.4"
+  },
+  "thread_id": "milestone2-step_limit",
+  "request": "הדגמת תכנון פרויקט עם נתוני דמה",
+  "phases": [
+    {
+      "operation": "run_request",
+      "thread_id": "milestone2-step_limit",
+      "inputs": {
+        "max_steps": 4
+      },
+      "before": null,
+      "after": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 4,
+        "status": "step_limit",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          },
+          {
+            "role": "assistant",
+            "content": "Step budget exhausted."
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        },
+        "source_issues": {
+          "1": "Build dashboard"
+        },
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+            "node": "check_budget",
+            "step": 2,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+            "node": "call_model",
+            "step": 3,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+            "node": "check_budget",
+            "step": 4,
+            "event": "budget_exhausted"
+          },
+          {
+            "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+            "node": "finalize",
+            "step": 4,
+            "event": "stop",
+            "status": "step_limit",
+            "message": "Step budget exhausted."
+          }
+        ],
+        "final_message": "Step budget exhausted."
+      },
+      "stream": [
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 0,
+            "status": "idle",
+            "messages": [],
+            "notes": {},
+            "required_tools": [],
+            "required_writes": [],
+            "decision": null,
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": null,
+            "source_issues": null,
+            "trace": [],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "initialize_request": {
+              "steps_used": 0,
+              "status": "running",
+              "decision": null,
+              "notes": {
+                "current_request": {
+                  "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                  "latest_tool_results": {},
+                  "completed_writes": []
+                }
+              },
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                }
+              ],
+              "required_tools": [
+                "get_github_issues"
+              ],
+              "required_writes": [],
+              "last_tool_result": null,
+              "source_issues": null,
+              "final_message": null,
+              "trace": {
+                "reset": true,
+                "events": [
+                  {
+                    "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                    "node": "initialize_request",
+                    "step": 0,
+                    "event": "request_initialized"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 0,
+            "status": "running",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {},
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": null,
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": null,
+            "source_issues": null,
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              }
+            ],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "check_budget": {
+              "trace": [
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 0,
+            "status": "running",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {},
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": null,
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": null,
+            "source_issues": null,
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              }
+            ],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "call_model": {
+              "steps_used": 1,
+              "decision": {
+                "action": "tool",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              "trace": [
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 1,
+            "status": "running",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {},
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": null,
+            "source_issues": null,
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                "node": "call_model",
+                "step": 1,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              }
+            ],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "execute_tool": {
+              "steps_used": 2,
+              "status": "running",
+              "final_message": null,
+              "messages": [
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                }
+              ],
+              "notes": {
+                "current_request": {
+                  "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                  "latest_tool_results": {
+                    "get_github_issues": {
+                      "tool_name": "get_github_issues",
+                      "inputs": {
+                        "repo_owner": "test-owner",
+                        "repo_name": "demo"
+                      },
+                      "result": {
+                        "status": "ok",
+                        "data": {
+                          "issues": [
+                            {
+                              "id": 1,
+                              "title": "Build dashboard",
+                              "assignees": []
+                            }
+                          ]
+                        },
+                        "error": null
+                      }
+                    }
+                  },
+                  "completed_writes": []
+                }
+              },
+              "last_tool_result": {
+                "status": "ok",
+                "data": {
+                  "issues": [
+                    {
+                      "id": 1,
+                      "title": "Build dashboard",
+                      "assignees": []
+                    }
+                  ]
+                },
+                "error": null
+              },
+              "pending_action": null,
+              "approved_action": null,
+              "source_issues": {
+                "1": "Build dashboard"
+              },
+              "trace": [
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 2,
+            "status": "running",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {
+                  "get_github_issues": {
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    },
+                    "result": {
+                      "status": "ok",
+                      "data": {
+                        "issues": [
+                          {
+                            "id": 1,
+                            "title": "Build dashboard",
+                            "assignees": []
+                          }
+                        ]
+                      },
+                      "error": null
+                    }
+                  }
+                },
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            },
+            "source_issues": {
+              "1": "Build dashboard"
+            },
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                "node": "call_model",
+                "step": 1,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            ],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "check_budget": {
+              "trace": [
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 2,
+            "status": "running",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {
+                  "get_github_issues": {
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    },
+                    "result": {
+                      "status": "ok",
+                      "data": {
+                        "issues": [
+                          {
+                            "id": 1,
+                            "title": "Build dashboard",
+                            "assignees": []
+                          }
+                        ]
+                      },
+                      "error": null
+                    }
+                  }
+                },
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            },
+            "source_issues": {
+              "1": "Build dashboard"
+            },
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                "node": "call_model",
+                "step": 1,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              },
+              {
+                "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                "node": "check_budget",
+                "step": 2,
+                "event": "budget_available"
+              }
+            ],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "call_model": {
+              "steps_used": 3,
+              "decision": {
+                "action": "tool",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              "trace": [
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 3,
+            "status": "running",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {
+                  "get_github_issues": {
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    },
+                    "result": {
+                      "status": "ok",
+                      "data": {
+                        "issues": [
+                          {
+                            "id": 1,
+                            "title": "Build dashboard",
+                            "assignees": []
+                          }
+                        ]
+                      },
+                      "error": null
+                    }
+                  }
+                },
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            },
+            "source_issues": {
+              "1": "Build dashboard"
+            },
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                "node": "call_model",
+                "step": 1,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              },
+              {
+                "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                "node": "check_budget",
+                "step": 2,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                "node": "call_model",
+                "step": 3,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              }
+            ],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "execute_tool": {
+              "steps_used": 4,
+              "status": "running",
+              "final_message": null,
+              "messages": [
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                }
+              ],
+              "notes": {
+                "current_request": {
+                  "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                  "latest_tool_results": {
+                    "get_github_issues": {
+                      "tool_name": "get_github_issues",
+                      "inputs": {
+                        "repo_owner": "test-owner",
+                        "repo_name": "demo"
+                      },
+                      "result": {
+                        "status": "ok",
+                        "data": {
+                          "issues": [
+                            {
+                              "id": 1,
+                              "title": "Build dashboard",
+                              "assignees": []
+                            }
+                          ]
+                        },
+                        "error": null
+                      }
+                    }
+                  },
+                  "completed_writes": []
+                }
+              },
+              "last_tool_result": {
+                "status": "ok",
+                "data": {
+                  "issues": [
+                    {
+                      "id": 1,
+                      "title": "Build dashboard",
+                      "assignees": []
+                    }
+                  ]
+                },
+                "error": null
+              },
+              "pending_action": null,
+              "approved_action": null,
+              "source_issues": {
+                "1": "Build dashboard"
+              },
+              "trace": [
+                {
+                  "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 4,
+            "status": "running",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {
+                  "get_github_issues": {
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    },
+                    "result": {
+                      "status": "ok",
+                      "data": {
+                        "issues": [
+                          {
+                            "id": 1,
+                            "title": "Build dashboard",
+                            "assignees": []
+                          }
+                        ]
+                      },
+                      "error": null
+                    }
+                  }
+                },
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            },
+            "source_issues": {
+              "1": "Build dashboard"
+            },
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                "node": "call_model",
+                "step": 1,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              },
+              {
+                "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                "node": "check_budget",
+                "step": 2,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                "node": "call_model",
+                "step": 3,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                "node": "execute_tool",
+                "step": 4,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                "node": "execute_tool",
+                "step": 4,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            ],
+            "final_message": null
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "check_budget": {
+              "status": "step_limit",
+              "final_message": "Step budget exhausted.",
+              "pending_action": null,
+              "approved_action": null,
+              "trace": [
+                {
+                  "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+                  "node": "check_budget",
+                  "step": 4,
+                  "event": "budget_exhausted"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 4,
+            "status": "step_limit",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {
+                  "get_github_issues": {
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    },
+                    "result": {
+                      "status": "ok",
+                      "data": {
+                        "issues": [
+                          {
+                            "id": 1,
+                            "title": "Build dashboard",
+                            "assignees": []
+                          }
+                        ]
+                      },
+                      "error": null
+                    }
+                  }
+                },
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            },
+            "source_issues": {
+              "1": "Build dashboard"
+            },
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                "node": "call_model",
+                "step": 1,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              },
+              {
+                "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                "node": "check_budget",
+                "step": 2,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                "node": "call_model",
+                "step": 3,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                "node": "execute_tool",
+                "step": 4,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                "node": "execute_tool",
+                "step": 4,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              },
+              {
+                "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+                "node": "check_budget",
+                "step": 4,
+                "event": "budget_exhausted"
+              }
+            ],
+            "final_message": "Step budget exhausted."
+          }
+        },
+        {
+          "mode": "updates",
+          "payload": {
+            "finalize": {
+              "status": "step_limit",
+              "final_message": "Step budget exhausted.",
+              "trace": [
+                {
+                  "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+                  "node": "finalize",
+                  "step": 4,
+                  "event": "stop",
+                  "status": "step_limit",
+                  "message": "Step budget exhausted."
+                }
+              ],
+              "messages": [
+                {
+                  "role": "assistant",
+                  "content": "Step budget exhausted."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "mode": "values",
+          "payload": {
+            "user_id": "demo-user",
+            "session_id": "milestone2-step_limit",
+            "run_policy": {
+              "max_steps": 4,
+              "context_mode": "reduced"
+            },
+            "steps_used": 4,
+            "status": "step_limit",
+            "messages": [
+              {
+                "role": "user",
+                "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              },
+              {
+                "role": "assistant",
+                "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+              },
+              {
+                "role": "tool",
+                "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+              },
+              {
+                "role": "assistant",
+                "content": "Step budget exhausted."
+              }
+            ],
+            "notes": {
+              "current_request": {
+                "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                "latest_tool_results": {
+                  "get_github_issues": {
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    },
+                    "result": {
+                      "status": "ok",
+                      "data": {
+                        "issues": [
+                          {
+                            "id": 1,
+                            "title": "Build dashboard",
+                            "assignees": []
+                          }
+                        ]
+                      },
+                      "error": null
+                    }
+                  }
+                },
+                "completed_writes": []
+              }
+            },
+            "required_tools": [
+              "get_github_issues"
+            ],
+            "required_writes": [],
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            "pending_action": null,
+            "approved_action": null,
+            "last_tool_result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            },
+            "source_issues": {
+              "1": "Build dashboard"
+            },
+            "trace": [
+              {
+                "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                "node": "initialize_request",
+                "step": 0,
+                "event": "request_initialized"
+              },
+              {
+                "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                "node": "check_budget",
+                "step": 0,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                "node": "call_model",
+                "step": 1,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                "node": "execute_tool",
+                "step": 2,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              },
+              {
+                "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                "node": "check_budget",
+                "step": 2,
+                "event": "budget_available"
+              },
+              {
+                "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                "node": "call_model",
+                "step": 3,
+                "event": "model_decision",
+                "decision": {
+                  "action": "tool",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                }
+              },
+              {
+                "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                "node": "execute_tool",
+                "step": 4,
+                "event": "tool_call",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              },
+              {
+                "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                "node": "execute_tool",
+                "step": 4,
+                "event": "tool_result",
+                "tool_name": "get_github_issues",
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              },
+              {
+                "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+                "node": "check_budget",
+                "step": 4,
+                "event": "budget_exhausted"
+              },
+              {
+                "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+                "node": "finalize",
+                "step": 4,
+                "event": "stop",
+                "status": "step_limit",
+                "message": "Step budget exhausted."
+              }
+            ],
+            "final_message": "Step budget exhausted."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "node": "initialize_request",
+          "outcome": "completed"
+        },
+        {
+          "node": "check_budget",
+          "outcome": "completed"
+        },
+        {
+          "node": "call_model",
+          "outcome": "completed"
+        },
+        {
+          "node": "execute_tool",
+          "outcome": "completed"
+        },
+        {
+          "node": "check_budget",
+          "outcome": "completed"
+        },
+        {
+          "node": "call_model",
+          "outcome": "completed"
+        },
+        {
+          "node": "execute_tool",
+          "outcome": "completed"
+        },
+        {
+          "node": "check_budget",
+          "outcome": "completed"
+        },
+        {
+          "node": "finalize",
+          "outcome": "completed"
+        }
+      ],
+      "state_changes": [
+        {
+          "stream_index": 0,
+          "changes": {
+            "user_id": {
+              "present_before": false,
+              "before": null,
+              "after": "demo-user"
+            },
+            "session_id": {
+              "present_before": false,
+              "before": null,
+              "after": "milestone2-step_limit"
+            },
+            "run_policy": {
+              "present_before": false,
+              "before": null,
+              "after": {
+                "max_steps": 4,
+                "context_mode": "reduced"
+              }
+            },
+            "steps_used": {
+              "present_before": false,
+              "before": null,
+              "after": 0
+            },
+            "status": {
+              "present_before": false,
+              "before": null,
+              "after": "idle"
+            },
+            "messages": {
+              "present_before": false,
+              "before": null,
+              "after": []
+            },
+            "notes": {
+              "present_before": false,
+              "before": null,
+              "after": {}
+            },
+            "required_tools": {
+              "present_before": false,
+              "before": null,
+              "after": []
+            },
+            "required_writes": {
+              "present_before": false,
+              "before": null,
+              "after": []
+            },
+            "decision": {
+              "present_before": false,
+              "before": null,
+              "after": null
+            },
+            "pending_action": {
+              "present_before": false,
+              "before": null,
+              "after": null
+            },
+            "approved_action": {
+              "present_before": false,
+              "before": null,
+              "after": null
+            },
+            "last_tool_result": {
+              "present_before": false,
+              "before": null,
+              "after": null
+            },
+            "source_issues": {
+              "present_before": false,
+              "before": null,
+              "after": null
+            },
+            "trace": {
+              "present_before": false,
+              "before": null,
+              "after": []
+            },
+            "final_message": {
+              "present_before": false,
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "stream_index": 2,
+          "changes": {
+            "status": {
+              "present_before": true,
+              "before": "idle",
+              "after": "running"
+            },
+            "messages": {
+              "present_before": true,
+              "before": [],
+              "after": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                }
+              ]
+            },
+            "notes": {
+              "present_before": true,
+              "before": {},
+              "after": {
+                "current_request": {
+                  "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                  "latest_tool_results": {},
+                  "completed_writes": []
+                }
+              }
+            },
+            "required_tools": {
+              "present_before": true,
+              "before": [],
+              "after": [
+                "get_github_issues"
+              ]
+            },
+            "trace": {
+              "present_before": true,
+              "before": [],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stream_index": 4,
+          "changes": {
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stream_index": 6,
+          "changes": {
+            "steps_used": {
+              "present_before": true,
+              "before": 0,
+              "after": 1
+            },
+            "decision": {
+              "present_before": true,
+              "before": null,
+              "after": {
+                "action": "tool",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              }
+            },
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stream_index": 8,
+          "changes": {
+            "steps_used": {
+              "present_before": true,
+              "before": 1,
+              "after": 2
+            },
+            "messages": {
+              "present_before": true,
+              "before": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                }
+              ],
+              "after": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                }
+              ]
+            },
+            "notes": {
+              "present_before": true,
+              "before": {
+                "current_request": {
+                  "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                  "latest_tool_results": {},
+                  "completed_writes": []
+                }
+              },
+              "after": {
+                "current_request": {
+                  "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+                  "latest_tool_results": {
+                    "get_github_issues": {
+                      "tool_name": "get_github_issues",
+                      "inputs": {
+                        "repo_owner": "test-owner",
+                        "repo_name": "demo"
+                      },
+                      "result": {
+                        "status": "ok",
+                        "data": {
+                          "issues": [
+                            {
+                              "id": 1,
+                              "title": "Build dashboard",
+                              "assignees": []
+                            }
+                          ]
+                        },
+                        "error": null
+                      }
+                    }
+                  },
+                  "completed_writes": []
+                }
+              }
+            },
+            "last_tool_result": {
+              "present_before": true,
+              "before": null,
+              "after": {
+                "status": "ok",
+                "data": {
+                  "issues": [
+                    {
+                      "id": 1,
+                      "title": "Build dashboard",
+                      "assignees": []
+                    }
+                  ]
+                },
+                "error": null
+              }
+            },
+            "source_issues": {
+              "present_before": true,
+              "before": null,
+              "after": {
+                "1": "Build dashboard"
+              }
+            },
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stream_index": 10,
+          "changes": {
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stream_index": 12,
+          "changes": {
+            "steps_used": {
+              "present_before": true,
+              "before": 2,
+              "after": 3
+            },
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stream_index": 14,
+          "changes": {
+            "steps_used": {
+              "present_before": true,
+              "before": 3,
+              "after": 4
+            },
+            "messages": {
+              "present_before": true,
+              "before": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                }
+              ],
+              "after": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                }
+              ]
+            },
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stream_index": 16,
+          "changes": {
+            "status": {
+              "present_before": true,
+              "before": "running",
+              "after": "step_limit"
+            },
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+                  "node": "check_budget",
+                  "step": 4,
+                  "event": "budget_exhausted"
+                }
+              ]
+            },
+            "final_message": {
+              "present_before": true,
+              "before": null,
+              "after": "Step budget exhausted."
+            }
+          }
+        },
+        {
+          "stream_index": 18,
+          "changes": {
+            "messages": {
+              "present_before": true,
+              "before": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                }
+              ],
+              "after": [
+                {
+                  "role": "user",
+                  "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                },
+                {
+                  "role": "assistant",
+                  "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+                },
+                {
+                  "role": "tool",
+                  "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+                },
+                {
+                  "role": "assistant",
+                  "content": "Step budget exhausted."
+                }
+              ]
+            },
+            "trace": {
+              "present_before": true,
+              "before": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+                  "node": "check_budget",
+                  "step": 4,
+                  "event": "budget_exhausted"
+                }
+              ],
+              "after": [
+                {
+                  "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+                  "node": "initialize_request",
+                  "step": 0,
+                  "event": "request_initialized"
+                },
+                {
+                  "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+                  "node": "check_budget",
+                  "step": 0,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+                  "node": "call_model",
+                  "step": 1,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+                  "node": "execute_tool",
+                  "step": 2,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+                  "node": "check_budget",
+                  "step": 2,
+                  "event": "budget_available"
+                },
+                {
+                  "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+                  "node": "call_model",
+                  "step": 3,
+                  "event": "model_decision",
+                  "decision": {
+                    "action": "tool",
+                    "tool_name": "get_github_issues",
+                    "inputs": {
+                      "repo_owner": "test-owner",
+                      "repo_name": "demo"
+                    }
+                  }
+                },
+                {
+                  "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_call",
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  }
+                },
+                {
+                  "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+                  "node": "execute_tool",
+                  "step": 4,
+                  "event": "tool_result",
+                  "tool_name": "get_github_issues",
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                },
+                {
+                  "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+                  "node": "check_budget",
+                  "step": 4,
+                  "event": "budget_exhausted"
+                },
+                {
+                  "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+                  "node": "finalize",
+                  "step": 4,
+                  "event": "stop",
+                  "status": "step_limit",
+                  "message": "Step budget exhausted."
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "checkpoint": {
+        "config": {
+          "configurable": {
+            "thread_id": "milestone2-step_limit",
+            "checkpoint_ns": "",
+            "checkpoint_id": "1f1f4a44-d029-6a7a-8009-dfadfb4b0fae"
+          }
+        },
+        "parent_config": {
+          "configurable": {
+            "thread_id": "milestone2-step_limit",
+            "checkpoint_ns": "",
+            "checkpoint_id": "1f1f4a44-d021-6ee4-8008-8ed99e5c0a08"
+          }
+        },
+        "metadata": {
+          "source": "loop",
+          "step": 9,
+          "parents": {}
+        },
+        "created_at": "2026-12-10T14:16:32.902580+00:00",
+        "values": {
+          "user_id": "demo-user",
+          "session_id": "milestone2-step_limit",
+          "run_policy": {
+            "max_steps": 4,
+            "context_mode": "reduced"
+          },
+          "steps_used": 4,
+          "status": "step_limit",
+          "messages": [
+            {
+              "role": "user",
+              "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+            },
+            {
+              "role": "assistant",
+              "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+            },
+            {
+              "role": "tool",
+              "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+            },
+            {
+              "role": "assistant",
+              "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+            },
+            {
+              "role": "tool",
+              "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+            },
+            {
+              "role": "assistant",
+              "content": "Step budget exhausted."
+            }
+          ],
+          "notes": {
+            "current_request": {
+              "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+              "latest_tool_results": {
+                "get_github_issues": {
+                  "tool_name": "get_github_issues",
+                  "inputs": {
+                    "repo_owner": "test-owner",
+                    "repo_name": "demo"
+                  },
+                  "result": {
+                    "status": "ok",
+                    "data": {
+                      "issues": [
+                        {
+                          "id": 1,
+                          "title": "Build dashboard",
+                          "assignees": []
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                }
+              },
+              "completed_writes": []
+            }
+          },
+          "required_tools": [
+            "get_github_issues"
+          ],
+          "required_writes": [],
+          "decision": {
+            "action": "tool",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          "pending_action": null,
+          "approved_action": null,
+          "last_tool_result": {
+            "status": "ok",
+            "data": {
+              "issues": [
+                {
+                  "id": 1,
+                  "title": "Build dashboard",
+                  "assignees": []
+                }
+              ]
+            },
+            "error": null
+          },
+          "source_issues": {
+            "1": "Build dashboard"
+          },
+          "trace": [
+            {
+              "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+              "node": "initialize_request",
+              "step": 0,
+              "event": "request_initialized"
+            },
+            {
+              "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+              "node": "check_budget",
+              "step": 0,
+              "event": "budget_available"
+            },
+            {
+              "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+              "node": "call_model",
+              "step": 1,
+              "event": "model_decision",
+              "decision": {
+                "action": "tool",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              }
+            },
+            {
+              "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+              "node": "execute_tool",
+              "step": 2,
+              "event": "tool_call",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            {
+              "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+              "node": "execute_tool",
+              "step": 2,
+              "event": "tool_result",
+              "tool_name": "get_github_issues",
+              "result": {
+                "status": "ok",
+                "data": {
+                  "issues": [
+                    {
+                      "id": 1,
+                      "title": "Build dashboard",
+                      "assignees": []
+                    }
+                  ]
+                },
+                "error": null
+              }
+            },
+            {
+              "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+              "node": "check_budget",
+              "step": 2,
+              "event": "budget_available"
+            },
+            {
+              "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+              "node": "call_model",
+              "step": 3,
+              "event": "model_decision",
+              "decision": {
+                "action": "tool",
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                }
+              }
+            },
+            {
+              "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+              "node": "execute_tool",
+              "step": 4,
+              "event": "tool_call",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            },
+            {
+              "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+              "node": "execute_tool",
+              "step": 4,
+              "event": "tool_result",
+              "tool_name": "get_github_issues",
+              "result": {
+                "status": "ok",
+                "data": {
+                  "issues": [
+                    {
+                      "id": 1,
+                      "title": "Build dashboard",
+                      "assignees": []
+                    }
+                  ]
+                },
+                "error": null
+              }
+            },
+            {
+              "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+              "node": "check_budget",
+              "step": 4,
+              "event": "budget_exhausted"
+            },
+            {
+              "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+              "node": "finalize",
+              "step": 4,
+              "event": "stop",
+              "status": "step_limit",
+              "message": "Step budget exhausted."
+            }
+          ],
+          "final_message": "Step budget exhausted."
+        },
+        "next": [],
+        "interrupts": []
+      }
+    }
+  ],
+  "node_executions": [
+    {
+      "phase": 0,
+      "node": "initialize_request",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "check_budget",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "call_model",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "execute_tool",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "check_budget",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "call_model",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "execute_tool",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "check_budget",
+      "outcome": "completed"
+    },
+    {
+      "phase": 0,
+      "node": "finalize",
+      "outcome": "completed"
+    }
+  ],
+  "checkpoints": [
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf23-61e1-bfff-e14b5caed062"
+        }
+      },
+      "parent_config": null,
+      "metadata": {
+        "source": "input",
+        "step": -1,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.795069+00:00",
+      "values": {
+        "messages": [],
+        "trace": []
+      },
+      "next": [
+        "__start__"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf25-6f64-8000-7bf02eba0732"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf23-61e1-bfff-e14b5caed062"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 0,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.796222+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 0,
+        "status": "idle",
+        "messages": [],
+        "notes": {},
+        "required_tools": [],
+        "required_writes": [],
+        "decision": null,
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": null,
+        "source_issues": null,
+        "trace": [],
+        "final_message": null
+      },
+      "next": [
+        "initialize_request"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf2e-6a5b-8001-4e0dab1e25d3"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf25-6f64-8000-7bf02eba0732"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 1,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.799775+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 0,
+        "status": "running",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {},
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": null,
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": null,
+        "source_issues": null,
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          }
+        ],
+        "final_message": null
+      },
+      "next": [
+        "check_budget"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf34-61cf-8002-269862f00582"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf2e-6a5b-8001-4e0dab1e25d3"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 2,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.802020+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 0,
+        "status": "running",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {},
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": null,
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": null,
+        "source_issues": null,
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          }
+        ],
+        "final_message": null
+      },
+      "next": [
+        "call_model"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf4a-66d9-8003-84985c06a66d"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf34-61cf-8002-269862f00582"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 3,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.811155+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 1,
+        "status": "running",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {},
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": null,
+        "source_issues": null,
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          }
+        ],
+        "final_message": null
+      },
+      "next": [
+        "execute_tool"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf9f-638a-8004-037536c3130b"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf4a-66d9-8003-84985c06a66d"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 4,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.845885+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 2,
+        "status": "running",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        },
+        "source_issues": {
+          "1": "Build dashboard"
+        },
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          }
+        ],
+        "final_message": null
+      },
+      "next": [
+        "check_budget"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cfa4-632a-8005-4f69ae3ed200"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cf9f-638a-8004-037536c3130b"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 5,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.847925+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 2,
+        "status": "running",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        },
+        "source_issues": {
+          "1": "Build dashboard"
+        },
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+            "node": "check_budget",
+            "step": 2,
+            "event": "budget_available"
+          }
+        ],
+        "final_message": null
+      },
+      "next": [
+        "call_model"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cfc8-688f-8006-61bbf6c32928"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cfa4-632a-8005-4f69ae3ed200"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 6,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.862805+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 3,
+        "status": "running",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        },
+        "source_issues": {
+          "1": "Build dashboard"
+        },
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+            "node": "check_budget",
+            "step": 2,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+            "node": "call_model",
+            "step": 3,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          }
+        ],
+        "final_message": null
+      },
+      "next": [
+        "execute_tool"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-d01c-678a-8007-593f8dc80612"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-cfc8-688f-8006-61bbf6c32928"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 7,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.897186+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 4,
+        "status": "running",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        },
+        "source_issues": {
+          "1": "Build dashboard"
+        },
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+            "node": "check_budget",
+            "step": 2,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+            "node": "call_model",
+            "step": 3,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          }
+        ],
+        "final_message": null
+      },
+      "next": [
+        "check_budget"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-d021-6ee4-8008-8ed99e5c0a08"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-d01c-678a-8007-593f8dc80612"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 8,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.899426+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 4,
+        "status": "step_limit",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        },
+        "source_issues": {
+          "1": "Build dashboard"
+        },
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+            "node": "check_budget",
+            "step": 2,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+            "node": "call_model",
+            "step": 3,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+            "node": "check_budget",
+            "step": 4,
+            "event": "budget_exhausted"
+          }
+        ],
+        "final_message": "Step budget exhausted."
+      },
+      "next": [
+        "finalize"
+      ],
+      "interrupts": []
+    },
+    {
+      "config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-d029-6a7a-8009-dfadfb4b0fae"
+        }
+      },
+      "parent_config": {
+        "configurable": {
+          "thread_id": "milestone2-step_limit",
+          "checkpoint_ns": "",
+          "checkpoint_id": "1f1f4a44-d021-6ee4-8008-8ed99e5c0a08"
+        }
+      },
+      "metadata": {
+        "source": "loop",
+        "step": 9,
+        "parents": {}
+      },
+      "created_at": "2026-12-10T14:16:32.902580+00:00",
+      "values": {
+        "user_id": "demo-user",
+        "session_id": "milestone2-step_limit",
+        "run_policy": {
+          "max_steps": 4,
+          "context_mode": "reduced"
+        },
+        "steps_used": 4,
+        "status": "step_limit",
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          },
+          {
+            "role": "assistant",
+            "content": "Step budget exhausted."
+          }
+        ],
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "required_tools": [
+          "get_github_issues"
+        ],
+        "required_writes": [],
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        },
+        "pending_action": null,
+        "approved_action": null,
+        "last_tool_result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        },
+        "source_issues": {
+          "1": "Build dashboard"
+        },
+        "trace": [
+          {
+            "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+            "node": "initialize_request",
+            "step": 0,
+            "event": "request_initialized"
+          },
+          {
+            "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+            "node": "check_budget",
+            "step": 0,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+            "node": "call_model",
+            "step": 1,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+            "node": "execute_tool",
+            "step": 2,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+            "node": "check_budget",
+            "step": 2,
+            "event": "budget_available"
+          },
+          {
+            "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+            "node": "call_model",
+            "step": 3,
+            "event": "model_decision",
+            "decision": {
+              "action": "tool",
+              "tool_name": "get_github_issues",
+              "inputs": {
+                "repo_owner": "test-owner",
+                "repo_name": "demo"
+              }
+            }
+          },
+          {
+            "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_call",
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            }
+          },
+          {
+            "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+            "node": "execute_tool",
+            "step": 4,
+            "event": "tool_result",
+            "tool_name": "get_github_issues",
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          },
+          {
+            "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+            "node": "check_budget",
+            "step": 4,
+            "event": "budget_exhausted"
+          },
+          {
+            "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+            "node": "finalize",
+            "step": 4,
+            "event": "stop",
+            "status": "step_limit",
+            "message": "Step budget exhausted."
+          }
+        ],
+        "final_message": "Step budget exhausted."
+      },
+      "next": [],
+      "interrupts": []
+    }
+  ],
+  "model_calls": [
+    {
+      "context": {
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {},
+            "completed_writes": []
+          }
+        },
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          }
+        ],
+        "allowed_repo": [
+          "test-owner",
+          "demo"
+        ],
+        "project_id": "p1",
+        "remaining_steps": 3,
+        "missing_required_tools": [
+          "get_github_issues"
+        ],
+        "missing_required_writes": []
+      },
+      "tool_names": [
+        "get_github_issues",
+        "get_team_members",
+        "estimate_workload",
+        "validate_project_inputs",
+        "create_github_issue",
+        "update_github_issue"
+      ]
+    },
+    {
+      "context": {
+        "notes": {
+          "current_request": {
+            "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+            "latest_tool_results": {
+              "get_github_issues": {
+                "tool_name": "get_github_issues",
+                "inputs": {
+                  "repo_owner": "test-owner",
+                  "repo_name": "demo"
+                },
+                "result": {
+                  "status": "ok",
+                  "data": {
+                    "issues": [
+                      {
+                        "id": 1,
+                        "title": "Build dashboard",
+                        "assignees": []
+                      }
+                    ]
+                  },
+                  "error": null
+                }
+              }
+            },
+            "completed_writes": []
+          }
+        },
+        "messages": [
+          {
+            "role": "user",
+            "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+          },
+          {
+            "role": "tool",
+            "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+          }
+        ],
+        "allowed_repo": [
+          "test-owner",
+          "demo"
+        ],
+        "project_id": "p1",
+        "remaining_steps": 1,
+        "missing_required_tools": [],
+        "missing_required_writes": []
+      },
+      "tool_names": [
+        "get_github_issues",
+        "get_team_members",
+        "estimate_workload",
+        "validate_project_inputs",
+        "create_github_issue",
+        "update_github_issue"
+      ]
+    }
+  ],
+  "model_decisions": [
+    {
+      "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+      "node": "call_model",
+      "step": 1,
+      "event": "model_decision",
+      "decision": {
+        "action": "tool",
+        "tool_name": "get_github_issues",
+        "inputs": {
+          "repo_owner": "test-owner",
+          "repo_name": "demo"
+        }
+      }
+    },
+    {
+      "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+      "node": "call_model",
+      "step": 3,
+      "event": "model_decision",
+      "decision": {
+        "action": "tool",
+        "tool_name": "get_github_issues",
+        "inputs": {
+          "repo_owner": "test-owner",
+          "repo_name": "demo"
+        }
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+      "node": "execute_tool",
+      "step": 2,
+      "event": "tool_call",
+      "tool_name": "get_github_issues",
+      "inputs": {
+        "repo_owner": "test-owner",
+        "repo_name": "demo"
+      }
+    },
+    {
+      "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+      "node": "execute_tool",
+      "step": 4,
+      "event": "tool_call",
+      "tool_name": "get_github_issues",
+      "inputs": {
+        "repo_owner": "test-owner",
+        "repo_name": "demo"
+      }
+    }
+  ],
+  "tool_results": [
+    {
+      "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+      "node": "execute_tool",
+      "step": 2,
+      "event": "tool_result",
+      "tool_name": "get_github_issues",
+      "result": {
+        "status": "ok",
+        "data": {
+          "issues": [
+            {
+              "id": 1,
+              "title": "Build dashboard",
+              "assignees": []
+            }
+          ]
+        },
+        "error": null
+      }
+    },
+    {
+      "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+      "node": "execute_tool",
+      "step": 4,
+      "event": "tool_result",
+      "tool_name": "get_github_issues",
+      "result": {
+        "status": "ok",
+        "data": {
+          "issues": [
+            {
+              "id": 1,
+              "title": "Build dashboard",
+              "assignees": []
+            }
+          ]
+        },
+        "error": null
+      }
+    }
+  ],
+  "read_attempts": [
+    {
+      "attempt": 1,
+      "timeout_seconds": 3,
+      "status": "response_received",
+      "response": [
+        {
+          "id": 1,
+          "title": "Build dashboard",
+          "assignees": []
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "timeout_seconds": 3,
+      "status": "response_received",
+      "response": [
+        {
+          "id": 1,
+          "title": "Build dashboard",
+          "assignees": []
+        }
+      ]
+    }
+  ],
+  "write_attempts": [],
+  "repository_before": [
+    {
+      "repo_owner": "test-owner",
+      "repo_name": "demo",
+      "issue_number": 1,
+      "data": {
+        "issue_id": 1,
+        "title": "Build dashboard",
+        "assignee": null
+      }
+    }
+  ],
+  "repository_after": [
+    {
+      "repo_owner": "test-owner",
+      "repo_name": "demo",
+      "issue_number": 1,
+      "data": {
+        "issue_id": 1,
+        "title": "Build dashboard",
+        "assignee": null
+      }
+    }
+  ],
+  "budget": {
+    "max_steps": 4,
+    "steps_used": 4,
+    "remaining_steps": 0
+  },
+  "trace": [
+    {
+      "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+      "node": "initialize_request",
+      "step": 0,
+      "event": "request_initialized"
+    },
+    {
+      "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+      "node": "check_budget",
+      "step": 0,
+      "event": "budget_available"
+    },
+    {
+      "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+      "node": "call_model",
+      "step": 1,
+      "event": "model_decision",
+      "decision": {
+        "action": "tool",
+        "tool_name": "get_github_issues",
+        "inputs": {
+          "repo_owner": "test-owner",
+          "repo_name": "demo"
+        }
+      }
+    },
+    {
+      "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+      "node": "execute_tool",
+      "step": 2,
+      "event": "tool_call",
+      "tool_name": "get_github_issues",
+      "inputs": {
+        "repo_owner": "test-owner",
+        "repo_name": "demo"
+      }
+    },
+    {
+      "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+      "node": "execute_tool",
+      "step": 2,
+      "event": "tool_result",
+      "tool_name": "get_github_issues",
+      "result": {
+        "status": "ok",
+        "data": {
+          "issues": [
+            {
+              "id": 1,
+              "title": "Build dashboard",
+              "assignees": []
+            }
+          ]
+        },
+        "error": null
+      }
+    },
+    {
+      "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+      "node": "check_budget",
+      "step": 2,
+      "event": "budget_available"
+    },
+    {
+      "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+      "node": "call_model",
+      "step": 3,
+      "event": "model_decision",
+      "decision": {
+        "action": "tool",
+        "tool_name": "get_github_issues",
+        "inputs": {
+          "repo_owner": "test-owner",
+          "repo_name": "demo"
+        }
+      }
+    },
+    {
+      "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+      "node": "execute_tool",
+      "step": 4,
+      "event": "tool_call",
+      "tool_name": "get_github_issues",
+      "inputs": {
+        "repo_owner": "test-owner",
+        "repo_name": "demo"
+      }
+    },
+    {
+      "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+      "node": "execute_tool",
+      "step": 4,
+      "event": "tool_result",
+      "tool_name": "get_github_issues",
+      "result": {
+        "status": "ok",
+        "data": {
+          "issues": [
+            {
+              "id": 1,
+              "title": "Build dashboard",
+              "assignees": []
+            }
+          ]
+        },
+        "error": null
+      }
+    },
+    {
+      "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+      "node": "check_budget",
+      "step": 4,
+      "event": "budget_exhausted"
+    },
+    {
+      "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+      "node": "finalize",
+      "step": 4,
+      "event": "stop",
+      "status": "step_limit",
+      "message": "Step budget exhausted."
+    }
+  ],
+  "final_state": {
+    "user_id": "demo-user",
+    "session_id": "milestone2-step_limit",
+    "run_policy": {
+      "max_steps": 4,
+      "context_mode": "reduced"
+    },
+    "steps_used": 4,
+    "status": "step_limit",
+    "messages": [
+      {
+        "role": "user",
+        "content": "הדגמת תכנון פרויקט עם נתוני דמה"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+      },
+      {
+        "role": "tool",
+        "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"action\": \"tool\", \"tool_name\": \"get_github_issues\", \"inputs\": {\"repo_owner\": \"test-owner\", \"repo_name\": \"demo\"}}"
+      },
+      {
+        "role": "tool",
+        "content": "{\"tool_name\": \"get_github_issues\", \"result\": {\"status\": \"ok\", \"data\": {\"issues\": [{\"id\": 1, \"title\": \"Build dashboard\", \"assignees\": []}]}, \"error\": null}}"
+      },
+      {
+        "role": "assistant",
+        "content": "Step budget exhausted."
+      }
+    ],
+    "notes": {
+      "current_request": {
+        "user_message": "הדגמת תכנון פרויקט עם נתוני דמה",
+        "latest_tool_results": {
+          "get_github_issues": {
+            "tool_name": "get_github_issues",
+            "inputs": {
+              "repo_owner": "test-owner",
+              "repo_name": "demo"
+            },
+            "result": {
+              "status": "ok",
+              "data": {
+                "issues": [
+                  {
+                    "id": 1,
+                    "title": "Build dashboard",
+                    "assignees": []
+                  }
+                ]
+              },
+              "error": null
+            }
+          }
+        },
+        "completed_writes": []
+      }
+    },
+    "required_tools": [
+      "get_github_issues"
+    ],
+    "required_writes": [],
+    "decision": {
+      "action": "tool",
+      "tool_name": "get_github_issues",
+      "inputs": {
+        "repo_owner": "test-owner",
+        "repo_name": "demo"
+      }
+    },
+    "pending_action": null,
+    "approved_action": null,
+    "last_tool_result": {
+      "status": "ok",
+      "data": {
+        "issues": [
+          {
+            "id": 1,
+            "title": "Build dashboard",
+            "assignees": []
+          }
+        ]
+      },
+      "error": null
+    },
+    "source_issues": {
+      "1": "Build dashboard"
+    },
+    "trace": [
+      {
+        "event_id": "b905d6d7f75f968ecbda45c1b63951f952bbfa6248b11fdddf84b146076aec96",
+        "node": "initialize_request",
+        "step": 0,
+        "event": "request_initialized"
+      },
+      {
+        "event_id": "57e8fb811544c24294e7dc4042a6dd2e691c23ce86316c1f08baee7d29f05cba",
+        "node": "check_budget",
+        "step": 0,
+        "event": "budget_available"
+      },
+      {
+        "event_id": "1bef3aa7908b559470b78f1ea17f46bf79e6b40448b19ad46adec9b2c667f7c2",
+        "node": "call_model",
+        "step": 1,
+        "event": "model_decision",
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        }
+      },
+      {
+        "event_id": "dad1889d2497345a220f6111813252c20fa69d9b1ea1fd7cfcf80b82687e19d2",
+        "node": "execute_tool",
+        "step": 2,
+        "event": "tool_call",
+        "tool_name": "get_github_issues",
+        "inputs": {
+          "repo_owner": "test-owner",
+          "repo_name": "demo"
+        }
+      },
+      {
+        "event_id": "be70bb1222468a794350be28065c5f1c19077aae15fe087e0d88b3205992ec55",
+        "node": "execute_tool",
+        "step": 2,
+        "event": "tool_result",
+        "tool_name": "get_github_issues",
+        "result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        }
+      },
+      {
+        "event_id": "6fad5eb0646f944a2c47a673f974af1aa2a25959a1b38f7a059467d9fa6ec669",
+        "node": "check_budget",
+        "step": 2,
+        "event": "budget_available"
+      },
+      {
+        "event_id": "6da587db608ef7451a8b78ea65f3bed9f91f70e81de775c971c5f80a915f094f",
+        "node": "call_model",
+        "step": 3,
+        "event": "model_decision",
+        "decision": {
+          "action": "tool",
+          "tool_name": "get_github_issues",
+          "inputs": {
+            "repo_owner": "test-owner",
+            "repo_name": "demo"
+          }
+        }
+      },
+      {
+        "event_id": "6c156dd67e1ef302480e93d64d5403edaa7faf1e351a79da12f0c115b451fa14",
+        "node": "execute_tool",
+        "step": 4,
+        "event": "tool_call",
+        "tool_name": "get_github_issues",
+        "inputs": {
+          "repo_owner": "test-owner",
+          "repo_name": "demo"
+        }
+      },
+      {
+        "event_id": "9780e0b82340443425e75a0197f581af4daa50b0e9e641f776e92fac25e03b30",
+        "node": "execute_tool",
+        "step": 4,
+        "event": "tool_result",
+        "tool_name": "get_github_issues",
+        "result": {
+          "status": "ok",
+          "data": {
+            "issues": [
+              {
+                "id": 1,
+                "title": "Build dashboard",
+                "assignees": []
+              }
+            ]
+          },
+          "error": null
+        }
+      },
+      {
+        "event_id": "b032bcab494164d167bdef24b45f02b1f6d59bc1960d64a73aaade0ad77ee957",
+        "node": "check_budget",
+        "step": 4,
+        "event": "budget_exhausted"
+      },
+      {
+        "event_id": "4c9d01ed64fbf5460533c360191632b88cb6925b94db14dcf46263a990e81a35",
+        "node": "finalize",
+        "step": 4,
+        "event": "stop",
+        "status": "step_limit",
+        "message": "Step budget exhausted."
+      }
+    ],
+    "final_message": "Step budget exhausted."
+  },
+  "final_status": "step_limit"
+}
