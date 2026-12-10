@@ -1,0 +1,150 @@
+{
+  "graph_source_sha256": "450580dc67c51798418bb21c78251e22f68c4169309f4d824a4b6a1e16be46e5",
+  "versions": {
+    "langgraph": "1.3.1",
+    "langchain-core": "1.8.5"
+  },
+  "nodes": [
+    "__end__",
+    "__start__",
+    "ask_user",
+    "await_approval",
+    "call_model",
+    "check_budget",
+    "execute_tool",
+    "execute_write",
+    "finalize",
+    "initialize_request",
+    "prepare_approval",
+    "prepare_clarification",
+    "prepare_write"
+  ],
+  "edges": [
+    {
+      "source": "__start__",
+      "target": "initialize_request",
+      "label": null,
+      "conditional": false
+    },
+    {
+      "source": "ask_user",
+      "target": "check_budget",
+      "label": null,
+      "conditional": false
+    },
+    {
+      "source": "await_approval",
+      "target": "finalize",
+      "label": "finish",
+      "conditional": true
+    },
+    {
+      "source": "await_approval",
+      "target": "prepare_write",
+      "label": "write",
+      "conditional": true
+    },
+    {
+      "source": "call_model",
+      "target": "execute_tool",
+      "label": "tool",
+      "conditional": true
+    },
+    {
+      "source": "call_model",
+      "target": "finalize",
+      "label": "finish",
+      "conditional": true
+    },
+    {
+      "source": "call_model",
+      "target": "prepare_clarification",
+      "label": "clarify",
+      "conditional": true
+    },
+    {
+      "source": "check_budget",
+      "target": "call_model",
+      "label": "continue",
+      "conditional": true
+    },
+    {
+      "source": "check_budget",
+      "target": "finalize",
+      "label": "finish",
+      "conditional": true
+    },
+    {
+      "source": "execute_tool",
+      "target": "check_budget",
+      "label": "continue",
+      "conditional": true
+    },
+    {
+      "source": "execute_tool",
+      "target": "finalize",
+      "label": "finish",
+      "conditional": true
+    },
+    {
+      "source": "execute_tool",
+      "target": "prepare_approval",
+      "label": "approval",
+      "conditional": true
+    },
+    {
+      "source": "execute_write",
+      "target": "check_budget",
+      "label": "continue",
+      "conditional": true
+    },
+    {
+      "source": "execute_write",
+      "target": "finalize",
+      "label": "finish",
+      "conditional": true
+    },
+    {
+      "source": "initialize_request",
+      "target": "check_budget",
+      "label": "continue",
+      "conditional": true
+    },
+    {
+      "source": "initialize_request",
+      "target": "finalize",
+      "label": "finish",
+      "conditional": true
+    },
+    {
+      "source": "prepare_approval",
+      "target": "await_approval",
+      "label": null,
+      "conditional": false
+    },
+    {
+      "source": "prepare_clarification",
+      "target": "ask_user",
+      "label": null,
+      "conditional": false
+    },
+    {
+      "source": "prepare_write",
+      "target": "execute_write",
+      "label": "continue",
+      "conditional": true
+    },
+    {
+      "source": "prepare_write",
+      "target": "finalize",
+      "label": "finish",
+      "conditional": true
+    },
+    {
+      "source": "finalize",
+      "target": "__end__",
+      "label": null,
+      "conditional": false
+    }
+  ]
+}
