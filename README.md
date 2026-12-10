@@ -74,6 +74,46 @@ DevTeam AI הוא סוכן בינה מלאכותית לניהול פרויקטי
 
 ## התקנה והרצה מקומית
 
+### הפקת תרשים הגרף של אבן דרך 2 בקולאב
+
+מתוך תיקיית הפרויקט המעודכנת, לאחר התקנה לפי `requirements.txt`, יש להריץ
+
+```python
+!python -m src.export_graph
+```
+
+הפקת התרשים משתמשת ב־`build_graph(checkpointer=InMemorySaver())`, ולא בגרסה ללא שמירת מצב, כדי לכלול גם את מסלולי ההבהרה והאישור האנושי
+
+כלי ההפקה קורא ל־`get_graph()` ול־`draw_mermaid()` על הגרף בפועל ושומר בתיקיית `docs` שלושה קבצים
+
+- `agent_graph.mmd` — הפלט המקורי של התרשים
+- `agent_graph.md` — אותו תרשים בתוך מסמך הניתן להצגה בגיטהב, עם הסבר בעברית לכל צומת
+- `agent_graph_topology.json` — הצמתים והקשתות שנקראו מהגרף, כולל תוויות ותנאים, גרסאות הספריות וחתימת קובץ בניית הגרף
+
+ההפקה בודקת את נוכחות הצמתים ומסלולי ההבהרה והאישור לפני השמירה ומשאירה את שמות הצמתים ותוויות הניתוב כפי שהם בקוד
+
+`continue` מציין המשך במסלול, `finish` מעבר לסיום מבוקר, `tool` בקשת כלי, `clarify` בקשת הבהרה, `approval` המתנה לאישור ו־`write` המשך להכנת כתיבה שאושרה
+
+לבדיקה חזותית בקולאב אפשר להציג ולשמור גם תמונה של אותו גרף
+
+```python
+from pathlib import Path
+from IPython.display import Image, display
+from langgraph.checkpoint.memory import InMemorySaver
+from src.graph import build_graph
+
+diagram = build_graph(checkpointer=InMemorySaver()).get_graph()
+png = diagram.draw_mermaid_png()
+Path("docs/agent_graph.png").write_bytes(png)
+display(Image(png))
+```
+
+הפקת התמונה האופציונלית משתמשת בשירות הרינדור של הספרייה ודורשת גישה לרשת
+
+התרשים הוא מפת כל המסלולים האפשריים ולא תיעוד של בקשה יחידה — עצירה אנושית וחידוש מתרחשים בתוך צומתי ההבהרה והאישור
+
+אין צורך במפתח מודל או בהפעלת כלים לצורך ההפקה ואין להריץ אותה בסביבת Windows המקומית שבה טעינת הספרייה חסומה
+
 ### שכפול המאגר
 
 `git clone -b main https://github.com/AlonaGendin/DevTeam-AI.git`
