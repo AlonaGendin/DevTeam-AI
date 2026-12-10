@@ -41,12 +41,33 @@ class CheckpointedAgent:
 
     """
 
-    def __init__(self, *, recursion_limit: int = 1000):
+    def __init__(self, *, recursion_limit: int = 1000, observer=None):
         """יוצר Saver ורישום בעלות פרטיים בעלי אותו מחזור חיים."""
         self._graph = build_graph(checkpointer=InMemorySaver(), recursion_limit=recursion_limit)
         self._owners: dict[str, str] = {}
         self._lock = RLock()
         self._write_guard = WriteOnceGuard()
+        self._observer = observer
+
+    def _execute(self, graph_input, config, *, context, **options):
+        """
+
+        מפעיל את הגרף כרגיל או אוסף זרם עדכונים כאשר נמסר מאזין
+        המאזין מקבל עותקים ואינו מחליף את בדיקות הבעלות או האישורים
+        התוצאה והעצירות נשלפות מהמצב האמיתי לאחר סיום צריכת הזרם
+
+        """
+        if self._observer is None:
+            return self._graph.invoke(graph_input, config, context=context, **options)
+        for mode, payload in self._graph.stream(
+            graph_input, config, context=context, stream_mode=["updates", "values"], **options,
+        ):
+            self._observer({"mode": mode, "payload": deepcopy(payload)})
+        snapshot = self._graph.get_state(config)
+        result = deepcopy(snapshot.values)
+        if snapshot.interrupts:
+            result["__interrupt__"] = deepcopy(snapshot.interrupts)
+        return result
 
     @staticmethod
     def _config(thread_id: str) -> dict:
@@ -86,6 +107,22 @@ class CheckpointedAgent:
             return [deepcopy(snapshot.values)
                     for snapshot in self._graph.get_state_history(self._config(thread_id))]
 
+    def get_checkpoints(self, *, user_id: str, thread_id: str) -> list[dict]:
+        """
+
+        מחזיר נקודות שמירה מפורטות מהחדשה לישנה לאחר בדיקת בעלות
+        נשמרים מזהי השמירה התצורה המצב הצמתים הבאים והעצירות האמיתיות
+
+        """
+        with self._lock:
+            self._owned_snapshot(user_id, thread_id)
+            return [deepcopy({
+                "config": snapshot.config, "parent_config": snapshot.parent_config,
+                "metadata": snapshot.metadata, "created_at": snapshot.created_at,
+                "values": snapshot.values, "next": list(snapshot.next),
+                "interrupts": [{"id": item.id, "value": item.value} for item in snapshot.interrupts],
+            }) for snapshot in self._graph.get_state_history(self._config(thread_id))]
+
     def resume(
         self, *, user_id: str, thread_id: str, reply: str, context: GraphContext,
     ) -> dict:
@@ -113,7 +150,7 @@ class CheckpointedAgent:
                 raise ValueError("No clarification is awaiting a reply.")
             if not isinstance(reply, str) or not reply.strip():
                 raise ValueError("A nonempty clarification reply is required.")
-            result = self._graph.invoke(
+            result = self._execute(
                 Command(resume=redact_secrets(reply)), self._config(thread_id),
                 context=replace(context, write_guard=self._write_guard),
             )
@@ -145,7 +182,7 @@ class CheckpointedAgent:
             reply = validate_approval_reply(saved, {
                 "approval_id": approval_id, "action": action, "approved": approved,
             })
-            result = self._graph.invoke(
+            result = self._execute(
                 Command(resume=reply), self._config(thread_id),
                 context=replace(context, write_guard=self._write_guard), durability="sync",
             )
@@ -201,6 +238,6 @@ class CheckpointedAgent:
             else:
                 graph_input = initial
             self._owners[thread_id] = user_id
-            result = self._graph.invoke(graph_input, self._config(thread_id),
+            result = self._execute(graph_input, self._config(thread_id),
                                         context=replace(context, write_guard=self._write_guard))
             return deepcopy(result)
