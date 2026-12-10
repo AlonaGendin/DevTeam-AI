@@ -1,7 +1,9 @@
 """
 
-בניית גרף ראשוני עם לולאת מודל–כלים, ללא 
-interrupt או Checkpointer
+בניית גרף עם לולאת מודל–כלים ו
+Checkpointer
+ אופציונלי, ללא 
+ interrupt
 
 """
 
@@ -42,12 +44,14 @@ def _with_context(function):
     return node
 
 
-def build_graph(*, recursion_limit: int = 1000):
+def build_graph(*, recursion_limit: int = 1000, checkpointer=None):
     """בונה ומהדר גרף לשימוש עם context=GraphContext בכל invoke.
 
     מגבלת המסגרת היא רשת ביטחון נפרדת מתקציב הצעדים העסקי. ברירת
     המחדל גבוהה מספיק לתקציב הרגיל של 25 פעולות ולצמתי הבקרה הנוספים.
     אין להעביר אישורים ב־context; בגרסה זו אין מסלול לביצוע כתיבה.
+    ברירת המחדל אינה שומרת מצב, לשמירת התאימות לממשק הקיים.
+    לשיחות שמורות עם בדיקת בעלות יש להשתמש במעטפת CheckpointedAgent.
     """
     builder = StateGraph(DevTeamGraphState, context_schema=GraphContext)
     for function in (initialize_request, check_budget, call_model, execute_tool, finalize):
@@ -58,4 +62,4 @@ def build_graph(*, recursion_limit: int = 1000):
     builder.add_conditional_edges("call_model", route_model, AFTER_MODEL)
     builder.add_conditional_edges("execute_tool", route_status, AFTER_TOOL)
     builder.add_edge("finalize", END)
-    return builder.compile().with_config({"recursion_limit": recursion_limit})
+    return builder.compile(checkpointer=checkpointer).with_config({"recursion_limit": recursion_limit})
