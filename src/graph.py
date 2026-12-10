@@ -1,9 +1,7 @@
 """
 
-בניית גרף עם לולאת מודל–כלים ו
-Checkpointer
- אופציונלי, ללא 
- interrupt
+בניית גרף עם לולאת מודל וכלים ושמירת מצב אופציונלית
+בגרף ששומר מצב בקשת הבהרה עוצרת לקבלת תשובה אנושית
 
 """
 
@@ -13,6 +11,7 @@ from langgraph.runtime import Runtime
 from src.graph_state import DevTeamGraphState
 from src.graph_nodes import (
     GraphContext, initialize_request, check_budget, call_model, execute_tool, finalize,
+    prepare_clarification, ask_user,
 )
 
 
@@ -34,6 +33,18 @@ def route_model(state: DevTeamGraphState) -> str:
     return "finish"
 
 
+def route_checkpointed_model(state: DevTeamGraphState) -> str:
+    """
+
+    מנתב החלטת הבהרה תקינה לעצירה אנושית כאשר הגרף שומר מצב
+    יתר ההחלטות ממשיכות במסלולים הקיימים
+
+    """
+    if state["status"] == "running" and state["decision"]["action"] == "clarify":
+        return "clarify"
+    return route_model(state)
+
+
 def _with_context(function):
     """מחבר צומת רגיל לתלויות ההפעלה של LangGraph בלי לשמור אותן במצב."""
     def node(state: DevTeamGraphState, runtime: Runtime[GraphContext]) -> dict:
@@ -45,13 +56,14 @@ def _with_context(function):
 
 
 def build_graph(*, recursion_limit: int = 1000, checkpointer=None):
-    """בונה ומהדר גרף לשימוש עם context=GraphContext בכל invoke.
+    """
 
-    מגבלת המסגרת היא רשת ביטחון נפרדת מתקציב הצעדים העסקי. ברירת
-    המחדל גבוהה מספיק לתקציב הרגיל של 25 פעולות ולצמתי הבקרה הנוספים.
-    אין להעביר אישורים ב־context; בגרסה זו אין מסלול לביצוע כתיבה.
-    ברירת המחדל אינה שומרת מצב, לשמירת התאימות לממשק הקיים.
-    לשיחות שמורות עם בדיקת בעלות יש להשתמש במעטפת CheckpointedAgent.
+    בונה ומהדר גרף עם תלויות חיצוניות לכל הפעלה
+    כאשר מופעלת שמירת מצב מתווסף מסלול עצירה וחידוש לצורך הבהרה
+    ללא שמירת מצב נשמר מסלול ההבהרה הקודם שמסיים באופן מבוקר
+    מגבלת המסגרת נפרדת מתקציב הפעולות העסקי ואין מסלול לביצוע כתיבה
+    לשיחות שמורות עם בדיקת בעלות יש להשתמש במעטפת השיחות
+
     """
     builder = StateGraph(DevTeamGraphState, context_schema=GraphContext)
     for function in (initialize_request, check_budget, call_model, execute_tool, finalize):
@@ -59,7 +71,15 @@ def build_graph(*, recursion_limit: int = 1000, checkpointer=None):
     builder.add_edge(START, "initialize_request")
     builder.add_conditional_edges("initialize_request", route_status, AFTER_INITIALIZE)
     builder.add_conditional_edges("check_budget", route_status, AFTER_BUDGET)
-    builder.add_conditional_edges("call_model", route_model, AFTER_MODEL)
+    if checkpointer is not None and checkpointer is not False:
+        builder.add_node("prepare_clarification", _with_context(prepare_clarification))
+        builder.add_node("ask_user", _with_context(ask_user))
+        builder.add_conditional_edges("call_model", route_checkpointed_model,
+                                      {**AFTER_MODEL, "clarify": "prepare_clarification"})
+        builder.add_edge("prepare_clarification", "ask_user")
+        builder.add_edge("ask_user", "check_budget")
+    else:
+        builder.add_conditional_edges("call_model", route_model, AFTER_MODEL)
     builder.add_conditional_edges("execute_tool", route_status, AFTER_TOOL)
     builder.add_edge("finalize", END)
     return builder.compile(checkpointer=checkpointer).with_config({"recursion_limit": recursion_limit})

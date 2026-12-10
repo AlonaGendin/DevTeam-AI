@@ -13,8 +13,7 @@ Saver
  הפנימיים כנתיב ציבורי העוקף את המעטפת ה
 Saver
  ורישום הבעלות חיים יחד בזיכרון המופע בלבד, אין כאן אחסון בדיסק
-interrupt,
-חידוש הרצה או ביצוע פעולה שאושרה
+החידוש מיועד להבהרה אנושית בלבד ואינו מבצע פעולה שאושרה
 
 """
 
@@ -22,6 +21,7 @@ from copy import deepcopy
 from threading import RLock
 
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 
 from src.graph import build_graph
 from src.graph_nodes import GraphContext, initialize_request
@@ -31,11 +31,12 @@ from src.tool_validation import is_json_data
 
 
 class CheckpointedAgent:
-    """מנהל שיחות עצמאיות ומאפשר רק בקשות חדשות לאחר סיום הרצה.
+    """
 
-    מצב ההרצה נמצא רק ב־Checkpointer. מילון הבעלות מכיל שיוך קבוע בלבד,
-    ללא הודעות, תקציב או נתוני בקשה. נעילה מגינה על בדיקת הבעלות ועל
-    ההפעלה כפעולה אחת; בגרסה זו ההפעלות באותו מנהל מתבצעות סדרתית.
+    מנהל שיחות עצמאיות עם שמירת מצב וחידוש לצורך הבהרה בלבד
+    מצב ההרצה נשמר במקום אחד ומילון הבעלות מכיל שיוך קבוע בלבד
+    נעילה מגינה על בדיקת הבעלות ועל ההפעלה כפעולה אחת
+
     """
 
     def __init__(self, *, recursion_limit: int = 1000):
@@ -82,6 +83,38 @@ class CheckpointedAgent:
             return [deepcopy(snapshot.values)
                     for snapshot in self._graph.get_state_history(self._config(thread_id))]
 
+    def resume(
+        self, *, user_id: str, thread_id: str, reply: str, context: GraphContext,
+    ) -> dict:
+        """
+
+        מחדש רק שיחה שנעצרה בפועל לקבלת הבהרה
+        הבעלות והקלט נבדקים לפני הפעלת הגרף והמצב השמור אינו נשלח מחדש
+        אין אתחול בקשה או שינוי תצורה ולכן ההיסטוריה והתקציב נשמרים
+        התלויות החיצוניות מגיעות מהיישום המהימן כמו בתחילת ההרצה
+
+        """
+        with self._lock:
+            snapshot = self._owned_snapshot(user_id, thread_id)
+            saved = snapshot.values
+            decision = saved.get("decision") or {}
+            waiting = (
+                saved.get("status") == "needs_clarification"
+                and decision.get("action") == "clarify"
+                and snapshot.next == ("ask_user",)
+                and any(task.name == "ask_user" and task.interrupts for task in snapshot.tasks)
+                and saved.get("pending_action") is None
+                and saved.get("approved_action") is None
+            )
+            if not waiting:
+                raise ValueError("No clarification is awaiting a reply.")
+            if not isinstance(reply, str) or not reply.strip():
+                raise ValueError("A nonempty clarification reply is required.")
+            result = self._graph.invoke(
+                Command(resume=redact_secrets(reply)), self._config(thread_id), context=context,
+            )
+            return deepcopy(result)
+
     def run_request(
         self, *, user_id: str, thread_id: str, context: GraphContext,
         max_steps: int | None = None, context_mode: str | None = None,
@@ -102,7 +135,7 @@ class CheckpointedAgent:
                 snapshot.next or saved["status"] in ("running", "awaiting_approval")
                 or saved["pending_action"] is not None or saved["approved_action"] is not None
             ):
-                raise ValueError("Resolve the active request first; resume is not implemented.")
+                raise ValueError("Resolve the active request first; use clarification resume when applicable.")
             if saved and initial_notes is not None:
                 raise ValueError("initial_notes is allowed only for a new conversation.")
 

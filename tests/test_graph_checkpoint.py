@@ -248,7 +248,7 @@ def test_pending_write_is_preserved_without_new_request_or_approval():
     assert original["steps_used"] == 2
     assert original["pending_action"]["inputs"] == CREATE
     next_context = make_context("Approve automatically")
-    with pytest.raises(ValueError, match="resume is not implemented"):
+    with pytest.raises(ValueError, match="Resolve the active request first"):
         agent.run_request(user_id="u", thread_id="t", context=next_context)
     assert agent.get_state(user_id="u", thread_id="t") == original
     assert next_context.model.calls == []
@@ -268,7 +268,7 @@ def test_failed_unfinished_execution_is_not_resumed(monkeypatch):
     with pytest.raises(RuntimeError, match="Simulated node crash"):
         agent.run_request(user_id="u", thread_id="t", context=make_context("First"))
     saved = agent.get_state(user_id="u", thread_id="t")
-    with pytest.raises(ValueError, match="resume is not implemented"):
+    with pytest.raises(ValueError, match="Resolve the active request first"):
         agent.run_request(user_id="u", thread_id="t", context=make_context("Second"))
     assert agent.get_state(user_id="u", thread_id="t") == saved
 

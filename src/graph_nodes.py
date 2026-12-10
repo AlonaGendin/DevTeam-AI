@@ -5,9 +5,7 @@
 מצב הגרף הוא מקור המצב היחיד
 מתאמי הסוכן והנתב נוצרים כעותקים זמניים
 בכל צומת ונזרקים לאחר החזרת עדכון חלקי.
-אין כאן 
-interrupt 
-או חידוש כתיבה
+הבהרה אנושית נעצרת בצומת ייעודי ללא ביצוע כתיבה
 
 """
 
@@ -198,6 +196,43 @@ def execute_tool(state: DevTeamGraphState, context: GraphContext) -> dict:
         "pending_action": deepcopy(agent.state.pending_action),
         "approved_action": deepcopy(agent.state.approved_action),
         "source_issues": deepcopy(agent.dispatcher._source_issues), "trace": trace,
+    }
+
+
+def prepare_clarification(state: DevTeamGraphState, context: GraphContext) -> dict:
+    """
+
+    שומר את השאלה ואת אירוע הבקשה להבהרה לפני המעבר לצומת שעוצר
+    ההפרדה מונעת רישום כפול כאשר צומת העצירה מתחיל מחדש בעת החידוש
+    התקציב ותוצאות הכלים אינם משתנים
+
+    """
+    question = state["decision"]["message"]
+    return {
+        "status": "needs_clarification", "final_message": question,
+        "messages": [{"role": "assistant", "content": question}],
+        "trace": [_event(state, "prepare_clarification", "clarification_requested", question=question)],
+    }
+
+
+def ask_user(state: DevTeamGraphState, context: GraphContext) -> dict:
+    """
+
+    עוצר לקבלת תשובה אנושית ומחזיר עדכון רק לאחר תשובה תקינה
+    לפני העצירה אין הוספת הודעות או עקבות ואין שינוי תקציב או הפעלת כלי
+    לאחר החידוש נשמרת תשובה אחת והבקרה חוזרת לבדיקת התקציב
+
+    """
+    from langgraph.types import interrupt
+
+    reply = interrupt({"question": state["decision"]["message"]})
+    if not isinstance(reply, str) or not reply.strip():
+        raise ValueError("A nonempty clarification reply is required.")
+    reply = redact_secrets(reply)
+    return {
+        "status": "running", "decision": None, "final_message": None,
+        "messages": [{"role": "user", "content": reply}],
+        "trace": [_event(state, "ask_user", "clarification_received", reply=reply)],
     }
 
 
