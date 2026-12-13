@@ -84,6 +84,41 @@ def show_conversation_isolation_demo():
     return report
 
 
+def show_gemini_graph_demo(demo):
+    """
+
+    מציג תצפיות מהגרף עם מודל גמנאי בלי להציג את הלקוח או המפתח
+    מחזיר עותק של בקשת האישור המוצגת לצורך החלטה אנושית נפרדת
+    אין כתיבה לקובצי עקבות ואין אישור אוטומטי של פעולות
+
+    """
+    from src.demo_gemini_graph import USER_ID, THREAD_ID
+
+    state = demo.get_state()
+    maximum = state["run_policy"]["max_steps"]
+    _table([{
+        "מזהה שיחה": state["session_id"], "מודל": demo.context.model.model_name,
+        "מאגר": "מדומה", "מצב": STATUS_NAMES.get(state["status"], state["status"]),
+        "צעדים שנוצלו": state["steps_used"], "תקרת צעדים": maximum,
+        "צעדים שנותרו": maximum - state["steps_used"],
+        "תשובה או שאלת הבהרה": state["final_message"],
+        "פתקים ותוצאות כלים": _text(state["notes"]),
+    }])
+    _table([{"תפקיד": {"user": "משתמש", "assistant": "סוכן", "tool": "כלי"}[item["role"]],
+             "הודעה": item["content"]} for item in state["messages"]])
+    _table([{"צומת": item["node"], "צעד": item["step"], "אירוע": _text(item)}
+            for item in state["trace"]])
+    if state["status"] == "awaiting_approval":
+        checkpoint = demo.agent.get_checkpoints(user_id=USER_ID, thread_id=THREAD_ID)[0]
+        pending = checkpoint["interrupts"][0]["value"]
+        _table([{"מזהה אישור": pending["approval_id"], "פעולה לאישור": _text(pending["action"])}])
+        print("הגרף ממתין להחלטה אנושית על הפעולה המוצגת ולא בוצעה הכתיבה המבוקשת")
+        return pending
+    if state["status"] == "needs_clarification":
+        print("הגרף ממתין לתשובת הבהרה בתא ההמשך")
+    return None
+
+
 def show_graph_diagram():
     """
 
