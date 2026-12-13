@@ -55,6 +55,35 @@ def _text(value):
     return json.dumps(value, ensure_ascii=False)
 
 
+def show_conversation_isolation_demo():
+    """
+
+    מריץ הדגמת בידוד ומציג מצב תקציב ותוכן לכל שיחה לצד תוצאות האימות
+    ההדגמה משתמשת במודל מדומה ואינה שומרת או מחליפה קובצי עקבות
+
+    """
+    from src.demo_conversation_isolation import run_conversation_isolation_demo
+
+    report = run_conversation_isolation_demo()
+    rows = []
+    for item in report["snapshots"]:
+        state = item["state"]
+        maximum = state["run_policy"]["max_steps"]
+        rows.append({
+            "שלב": item["stage"], "מזהה שיחה": item["thread_id"],
+            "מזהה נקודת שמירה": item["checkpoint"]["config"]["configurable"]["checkpoint_id"],
+            "מצב": STATUS_NAMES.get(state["status"], state["status"]),
+            "תקרת צעדים": maximum, "צעדים שנוצלו": state["steps_used"],
+            "צעדים שנותרו": maximum - state["steps_used"],
+            "הודעות": _text(state["messages"]), "פתקים": _text(state["notes"]),
+            "תוצאת כלי": _text(state["last_tool_result"]),
+        })
+    _table(rows)
+    _table([{"אימות": item["אימות"], "תוצאה": "עבר" if item["עבר"] else "נכשל"}
+            for item in report["checks"]])
+    return report
+
+
 def show_graph_diagram():
     """
 
