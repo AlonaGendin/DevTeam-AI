@@ -7,6 +7,7 @@
 """
 
 import json
+import re
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -14,11 +15,13 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from jsonschema import ValidationError, validate
 
-from src.demo_gemini_graph import REQUIRED_TOOLS, THREAD_ID, USER_ID, start_gemini_graph_demo
+from src.demo_gemini_graph import REQUEST, REQUIRED_TOOLS, THREAD_ID, USER_ID, start_gemini_graph_demo
 from src.gemini_model import GeminiModel
 from src.graph_checkpoint import CheckpointedAgent
 from src.mock_github import MockGitHubClient
+from src.tools import get_tool_contracts
 
 
 REPO = {"repo_owner": "test-owner", "repo_name": "demo"}
@@ -105,6 +108,7 @@ def test_adapter_runs_real_graph_and_writes_only_after_explicit_approval(approve
     assert payload["action"] == {"tool_name": "create_github_issue", "inputs": CREATE}
     first_call = client.models.generate_content.call_args_list[0].kwargs
     data = json.loads(first_call["contents"])
+    assert data["context"]["messages"][0]["content"] == REQUEST
     assert data["context"]["allowed_repo"] == ["test-owner", "demo"]
     assert {item["name"] for item in data["tools"]} == set(REQUIRED_TOOLS) | {"update_github_issue"}
     assert first_call["config"]["response_mime_type"] == "application/json"
@@ -125,6 +129,37 @@ def test_adapter_runs_real_graph_and_writes_only_after_explicit_approval(approve
         assert final_context["missing_required_tools"] == []
     with pytest.raises(ValueError):
         demo.resume_approval(**payload, approved=approved)
+
+
+def test_request_identifiers_match_tool_contracts_and_cannot_be_swapped():
+    """
+
+    בודקת שמזהי הבקשה מפורשים ומתאימים לשדות השונים בחוזי הכלים
+    החלפת המזהים חייבת להידחות בגלל מגבלות האורך הקיימות
+
+    """
+    examples = re.findall(r'\{"(?:task_id|idempotency_key)": "[^"]+"\}', REQUEST)
+    identifiers = {}
+    for example in examples:
+        identifiers.update(json.loads(example))
+    assert identifiers == {"task_id": "login", "idempotency_key": "gemini-graph-login-001"}
+    contracts = {item["name"]: item["input_schema"] for item in get_tool_contracts()}
+    plan = deepcopy(PLAN)
+    plan["tasks"][0]["task_id"] = identifiers["task_id"]
+    incorrect_plan = deepcopy(plan)
+    incorrect_plan["tasks"][0]["task_id"] = identifiers["idempotency_key"]
+    for name in ("validate_project_inputs", "estimate_workload"):
+        validate(plan, contracts[name])
+        with pytest.raises(ValidationError) as error:
+            validate(incorrect_plan, contracts[name])
+        assert error.value.validator == "maxLength"
+        assert list(error.value.path) == ["tasks", 0, "task_id"]
+    create = {**CREATE, "idempotency_key": identifiers["idempotency_key"]}
+    validate(create, contracts["create_github_issue"])
+    with pytest.raises(ValidationError) as error:
+        validate({**create, "idempotency_key": identifiers["task_id"]}, contracts["create_github_issue"])
+    assert error.value.validator == "minLength"
+    assert list(error.value.path) == ["idempotency_key"]
 
 
 def test_clarification_resume_preserves_checkpoint_notes_and_budget():
