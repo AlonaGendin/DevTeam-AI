@@ -1,15 +1,16 @@
-  """תרחישי אבן דרך 2 מול הגרף, עם מודל ולקוח GitHub מדומים."""
+"""
+  
+  תרחישי אבן דרך 2 מול הגרף, עם מודל ולקוח גיטהב מדומים
+  
+"""
 
 from copy import deepcopy
-from importlib.util import find_spec
 from unittest.mock import Mock
 
 import pytest
 
 from test_scenarios import SCENARIOS, ScenarioClient, tool
 
-if find_spec("src.graph") is None:
-    pytest.skip("LangGraph implementation is on the ortal branch", allow_module_level=True)
 
 from src.graph_checkpoint import CheckpointedAgent
 from src.graph_nodes import GraphContext, GraphRequest
